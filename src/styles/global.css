@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@theme static {
+  --color-canvas: #130d11;
+  --color-surface: #30151e;
+  --color-foreground: #fff5ee;
+  --color-muted: #dfc5cc;
+  --color-action: #d60000;
+  --color-action-hover: #e00000;
+  --color-highlight: #ffb638;
+  --font-sans: system-ui, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
