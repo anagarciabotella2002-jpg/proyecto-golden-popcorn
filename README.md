@@ -30,3 +30,8 @@ El panel no requiere inicio de sesión por ahora. Los cambios se guardan en el n
 - Cuando una tarea esté lista, se comprueba con `npm run build` y se propone su integración en `main` mediante una pull request.
 
 Las pautas del proyecto están en [`AGENTS.md`](AGENTS.md). El historial de cambios se consulta en Git y en las pull requests.
+
+## Documentación de referencia
+
+- [Inicialización del entorno](docs/tareas/2026-12-10-inicializacion.md): configuración original de las herramientas y comprobaciones de arranque.
+- [Identidad visual](docs/tareas/2026-12-10-identidad-visual.md): paleta, tipografía y comprobaciones de contraste del diseño base.

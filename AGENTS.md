@@ -314,8 +314,8 @@ No comenzar una fase nueva sin autorización.
 
 - Mantener en `README.md` la información que se necesita para ejecutar, usar y contribuir al proyecto. Actualizarlo cuando cambie alguno de esos aspectos.
 - Usar `AGENTS.md` para las pautas de trabajo y las convenciones del proyecto.
-- Crear un documento específico solo si recoge una decisión técnica importante o un procedimiento que deba consultarse en el futuro y no encaje en un documento existente.
-- No crear un Markdown por tarea. Los cambios menores, como sustituir una imagen o ajustar el carrusel, se registran en los commits o en las pull requests.
+- Conservar los documentos que explican decisiones de fondo, como la inicialización del entorno o la definición de la identidad visual. Crear otros solo si aportan información que se seguirá consultando y no encaja en un documento existente.
+- No crear un Markdown por tarea. Los cambios puntuales, como añadir un logotipo, sustituir una imagen o ajustar el carrusel, se registran en los commits o en las pull requests.
 - Escribir la documentación en español, de forma breve y sin duplicar información.
 
 ## No hagas
