@@ -1,9 +1,16 @@
 import logo from '../../logo/logo.png';
+import type { CatalogTitle } from '../data/featuredTitles';
 import { TitleSearch } from './TitleSearch';
 
-const upcomingSections = ['Películas', 'Series', 'Novedades', 'Favoritos'];
+const upcomingSections = ['Novedades', 'Favoritos'];
 
-export function Header() {
+type HeaderProps = {
+  icon: string | null;
+  titles: CatalogTitle[];
+  isHome: boolean;
+};
+
+export function Header({ icon, titles, isHome }: HeaderProps) {
   return (
     <header className="border-y border-muted/15 bg-surface">
       <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(12rem,16rem)] lg:px-8">
@@ -12,7 +19,7 @@ export function Header() {
           className="flex items-center gap-3 justify-self-start rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight"
         >
           <span className="size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-highlight/40 sm:size-14">
-            <img src={logo} alt="" width={500} height={500} className="size-full scale-[1.65]" />
+            <img src={icon ?? logo} alt="" className={`size-full ${icon ? 'object-cover' : 'scale-[1.65]'}`} />
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-xl leading-tight font-black tracking-tight sm:text-2xl">
@@ -32,8 +39,8 @@ export function Header() {
             <li>
               <a
                 href="/"
-                aria-current="page"
-                className="inline-flex rounded-full bg-canvas px-3 py-1.5 text-highlight ring-1 ring-highlight/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight"
+                aria-current={isHome ? 'page' : undefined}
+                className={`inline-flex rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight ${isHome ? 'bg-canvas text-highlight ring-1 ring-highlight/30' : 'text-muted hover:text-highlight'}`}
               >
                 Inicio
               </a>
@@ -45,11 +52,19 @@ export function Header() {
                 </span>
               </li>
             ))}
+            <li>
+              <a
+                href="/admin"
+                className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight"
+              >
+                Admin
+              </a>
+            </li>
           </ul>
         </nav>
 
         <div className="min-w-0 md:col-span-2 lg:col-span-1">
-          <TitleSearch />
+          <TitleSearch titles={titles} />
         </div>
       </div>
     </header>

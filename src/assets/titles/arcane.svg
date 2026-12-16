@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="728" viewBox="0 0 1200 728">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0c2230"/>
+      <stop offset=".58" stop-color="#204646"/>
+      <stop offset="1" stop-color="#13222c"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#a9e3bf" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#54a99d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="windows" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M8 6h4v11H8z" fill="#efb771" opacity=".55"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h1200v728H0z" fill="url(#sky)"/>
+  <circle cx="790" cy="270" r="310" fill="url(#glow)"/>
+  <circle cx="790" cy="270" r="111" fill="none" stroke="#9fddc5" opacity=".6"/>
+  <circle cx="790" cy="270" r="126" fill="none" stroke="#9fddc5" stroke-dasharray="3 12" opacity=".55"/>
+  <path d="M0 500h105v-80h100v47h70v-97h88v-64h33v64h91v-86h60v-55h21v55h63v185h73v-58h61v-126h37v-96h14v96h43v101h53v-73h62v-79h22v79h94v110h116v-77h94v380H0z" fill="#162f36"/>
+  <path d="M386 410h74v159h-74zm127-83h92v223h-92zm227 91h95v139h-95zm204-42h72v188h-72zm179 118h77v183h-77z" fill="url(#windows)"/>
+  <path d="M0 566c170-53 359-72 521-35 104 24 174 47 263 34 162-24 257-61 416-38v201H0z" fill="#13222c"/>
+  <path d="M526 574c108-24 242-30 344-28 97 2 212 21 330 57m-674-17c108-24 242-30 344-28 97 2 212 21 330 57" fill="none" stroke="#d6a367" stroke-width="3" opacity=".7"/>
+  <path d="M688 556v137m98-147v152m116-150v143m106-132v137m94-117v119" fill="none" stroke="#172831" stroke-width="12"/>
+  <g fill="#f2be7e" opacity=".7">
+    <circle cx="617" cy="221" r="2"/><circle cx="656" cy="192" r="2"/><circle cx="709" cy="145" r="1.5"/>
+    <circle cx="843" cy="125" r="2"/><circle cx="917" cy="192" r="1.5"/><circle cx="966" cy="256" r="2"/>
+    <circle cx="1002" cy="177" r="1.5"/><circle cx="1079" cy="227" r="2"/><circle cx="1142" cy="207" r="1.5"/>
+  </g>
+  <path d="M0 657c172-32 299-21 495 12 141 24 261-18 394-23 96-3 186 5 311 45v37H0z" fill="#101821"/>
+</svg>

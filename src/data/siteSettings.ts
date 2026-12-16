@@ -1,0 +1,70 @@
+import { defaultCatalogSections, isCatalogSection, type CatalogSection } from './catalogSections';
+import { featuredTitles, getDefaultBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
+import { isTitleImageData } from './titleImages';
+
+export type SiteSettings = {
+  titles: FeaturedEntry[];
+  catalogSections: CatalogSection[];
+  icon: string | null;
+};
+
+export const siteSettingsKey = 'golden-popcorn:site-settings:v1';
+export const maxIconBytes = 512 * 1024;
+
+function isTitleImageSource(value: string) {
+  if (value.startsWith('data:')) return isTitleImageData(value);
+
+  // Mantiene las imágenes por URL guardadas con la versión anterior del panel.
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function isSiteIcon(value: unknown): value is string {
+  return typeof value === 'string'
+    && value.length <= Math.ceil(maxIconBytes / 3) * 4 + 32
+    && /^data:image\/(png|jpeg|webp);base64,[a-z\d+/]+=*$/i.test(value);
+}
+
+function isFeaturedEntry(value: unknown): value is FeaturedEntry {
+  if (!value || typeof value !== 'object') return false;
+
+  const entry = value as Partial<FeaturedEntry>;
+  return typeof entry.id === 'string' && entry.id.length > 0
+    && typeof entry.title === 'string' && entry.title.trim().length > 0
+    && entry.kind !== undefined && titleKinds.includes(entry.kind)
+    && typeof entry.genre === 'string' && entry.genre.trim().length > 0
+    && typeof entry.teaser === 'string' && entry.teaser.trim().length > 0
+    && typeof entry.synopsis === 'string' && entry.synopsis.trim().length > 0
+    && (entry.imageUrl === undefined || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
+    && (entry.posterUrl === undefined || (typeof entry.posterUrl === 'string' && isTitleImageData(entry.posterUrl)))
+    && Boolean(entry.imageUrl || entry.posterUrl || getDefaultBackdrop(entry.id));
+}
+
+export function loadSiteSettings(): SiteSettings {
+  try {
+    const saved = window.localStorage.getItem(siteSettingsKey);
+    if (saved) {
+      const { titles, icon, catalogSections } = JSON.parse(saved);
+      if (Array.isArray(titles) && titles.length > 0 && titles.every(isFeaturedEntry)
+        && new Set(titles.map(({ id }) => id)).size === titles.length
+        && (icon === null || isSiteIcon(icon))) {
+        const validSections = Array.isArray(catalogSections) && catalogSections.length > 0
+          && catalogSections.every(isCatalogSection)
+          && new Set(catalogSections.map(({ id }) => id)).size === catalogSections.length;
+        return { titles, icon, catalogSections: validSections ? catalogSections : defaultCatalogSections };
+      }
+    }
+  } catch {
+    // Los datos iniciales siguen disponibles si el almacenamiento no lo está.
+  }
+
+  return { titles: featuredTitles, icon: null, catalogSections: defaultCatalogSections };
+}
+
+export function saveSiteSettings(settings: SiteSettings) {
+  window.localStorage.setItem(siteSettingsKey, JSON.stringify(settings));
+}

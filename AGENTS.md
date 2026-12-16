@@ -6,7 +6,7 @@ Su objetivo es permitir a los usuarios descubrir novedades, explorar contenido p
 
 Golden Popcorn no es una plataforma de reproducción de contenido audiovisual, sino una plataforma de descubrimiento y consulta de información cinematográfica.
 
-El proyecto comenzará desde cero y se desarrollará de forma incremental.
+El proyecto se desarrolla de forma incremental.
 
 ## Stack
 
@@ -16,7 +16,7 @@ El proyecto comenzará desde cero y se desarrollará de forma incremental.
 - Vite.
 - TypeScript.
 - TailwindCSS.
-- React Router DOM para la navegación entre páginas.
+- Navegación sin dependencias de enrutamiento. React Router DOM podrá incorporarse si se solicita.
 
 ### Backend (fase futura)
 
@@ -37,23 +37,7 @@ No instalar ni configurar tecnologías correspondientes a fases futuras hasta qu
 
 ## Comandos
 
-Los comandos disponibles dependerán de la configuración actual del proyecto.
-
-- `npm install` — Instalar dependencias.
-- `npm run dev` — Ejecutar el proyecto en desarrollo.
-- `npm run build` — Compilar para producción.
-- `npm run preview` — Previsualizar la compilación.
-- `npm run lint` — Revisar el código.
-
-## Estado inicial del proyecto
-
-El proyecto comienza completamente desde cero.
-
-Inicialmente solo se dispone del logotipo de Golden Popcorn, ubicado dentro de la carpeta `medios/`.
-
-No existen maquetas, interfaces previamente diseñadas ni funcionalidades implementadas.
-
-La identidad visual se construirá tomando como referencia el logotipo y las preferencias de diseño indicadas en este documento.
+Los comandos de desarrollo y compilación están en `README.md`.
 
 ## Estructura del proyecto
 
@@ -68,10 +52,8 @@ GoldenPopcorn/
 │   ├── styles/
 │   ├── App.tsx
 │   └── main.tsx
-├── public/
-├── medios/
-├── docs/
-│   └── tareas/
+├── logo/
+├── README.md
 └── AGENTS.md
 ```
 
@@ -97,19 +79,13 @@ Contendrá los recursos gráficos utilizados directamente por la aplicación.
 
 Contendrá los estilos globales y otros estilos compartidos cuando sean necesarios.
 
-### medios/
+### logo/
 
-Contiene los recursos originales del proyecto.
-
-Inicialmente contiene el logotipo de Golden Popcorn.
+Contiene el logotipo original (`logo/logo.png`) y el icono del sitio.
 
 El agente deberá revisar estos recursos antes de tomar decisiones relacionadas con la identidad visual.
 
 No eliminar ni modificar los recursos originales sin autorización.
-
-### docs/tareas/
-
-Contendrá el historial cronológico de las tareas realizadas durante el desarrollo.
 
 ## Identidad visual
 
@@ -334,60 +310,13 @@ Este orden es orientativo y podrá modificarse según las indicaciones del usuar
 
 No comenzar una fase nueva sin autorización.
 
-## Documentación de tareas
+## Documentación
 
-Después de completar cualquier tarea, el agente deberá documentar el trabajo realizado.
-
-Cada tarea deberá registrarse en un nuevo archivo Markdown dentro de:
-
-`docs/tareas/`
-
-Los archivos deberán nombrarse siguiendo el formato:
-
-`AAAA-MM-DD-nombre-de-la-tarea.md`
-
-Ejemplos:
-
-- `2026-12-10-inicializacion.md`
-- `2026-12-10-identidad-visual.md`
-- `2026-12-11-header.md`
-- `2026-12-12-buscador.md`
-- `2026-12-13-footer.md`
-
-Si existen varias tareas con el mismo nombre y fecha, añadir un sufijo numérico para evitar sobrescribir documentos anteriores.
-
-Cada documento deberá incluir:
-
-```
-# Nombre de la tarea
-
-Fecha: AAAA-MM-DD
-
-## Tarea realizada
-
-Breve descripción de la tarea.
-
-## Archivos creados o modificados
-
-- archivo1
-- archivo2
-
-## Desarrollo
-
-Explicación sencilla de cómo se ha realizado
-la tarea.
-
-## Comprobaciones
-
-Indicar qué se ha comprobado y si existen
-errores o aspectos pendientes.
-```
-
-La documentación deberá estar escrita en español, utilizando un lenguaje claro, sencillo y fácil de comprender.
-
-No generar documentación excesivamente extensa.
-
-Antes de comenzar una tarea, revisar la documentación anterior relacionada cuando exista.
+- Mantener en `README.md` la información que se necesita para ejecutar, usar y contribuir al proyecto. Actualizarlo cuando cambie alguno de esos aspectos.
+- Usar `AGENTS.md` para las pautas de trabajo y las convenciones del proyecto.
+- Crear un documento específico solo si recoge una decisión técnica importante o un procedimiento que deba consultarse en el futuro y no encaje en un documento existente.
+- No crear un Markdown por tarea. Los cambios menores, como sustituir una imagen o ajustar el carrusel, se registran en los commits o en las pull requests.
+- Escribir la documentación en español, de forma breve y sin duplicar información.
 
 ## No hagas
 
@@ -431,7 +360,7 @@ Antes de comenzar una tarea, revisar la documentación anterior relacionada cuan
 - Revisar los posibles errores.
 - Explicar brevemente los cambios realizados.
 - Indicar los archivos creados o modificados.
-- Crear la documentación correspondiente en `docs/tareas/`.
+- Actualizar la documentación existente si el cambio afecta a información que se seguirá consultando.
 - Esperar nuevas instrucciones.
 
 ## Objetivo final

@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
-import { sampleTitles } from '../data/sampleTitles';
+import { useId, useRef, useState } from 'react';
+import type { CatalogTitle } from '../data/featuredTitles';
+import { getTitlePath } from '../data/titlePaths';
 
 function normalizeTitle(value: string) {
   return value
@@ -10,17 +11,20 @@ function normalizeTitle(value: string) {
     .replace(/\s+/g, ' ');
 }
 
-export function TitleSearch() {
+export function TitleSearch({ titles }: { titles: CatalogTitle[] }) {
   const searchId = useId();
   const resultsId = `${searchId}-results`;
+  const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
   const normalizedQuery = normalizeTitle(query);
   const showResults = isOpen && normalizedQuery.length > 0;
-  const results = showResults
-    ? sampleTitles.filter(({ title }) => normalizeTitle(title).includes(normalizedQuery))
-    : [];
+  const results = (showResults ? titles : [])
+    .filter(({ title }) => normalizeTitle(title).includes(normalizedQuery))
+    .filter(({ title, kind }, index, matches) => matches.findIndex((entry) => (
+      normalizeTitle(entry.title) === normalizeTitle(title) && entry.kind === kind
+    )) === index);
 
   const resultMessage = results.length === 0
     ? 'No se encontraron títulos.'
@@ -33,6 +37,13 @@ export function TitleSearch() {
       className="relative"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && showResults) {
+          event.preventDefault();
+          searchInput.current?.focus();
           setIsOpen(false);
         }
       }}
@@ -52,6 +63,7 @@ export function TitleSearch() {
       </svg>
       <input
         id={searchId}
+        ref={searchInput}
         type="search"
         autoComplete="off"
         placeholder="Buscar películas y series"
@@ -64,12 +76,6 @@ export function TitleSearch() {
         }}
         onFocus={() => setIsOpen(true)}
         onClick={() => setIsOpen(true)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && showResults) {
-            event.preventDefault();
-            setIsOpen(false);
-          }
-        }}
       />
 
       <p role="status" className="sr-only">{showResults ? resultMessage : ''}</p>
@@ -81,10 +87,19 @@ export function TitleSearch() {
         <p className="text-xs font-semibold tracking-wider text-highlight uppercase">Catálogo de ejemplo</p>
         {results.length > 0 ? (
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">
-            {results.map(({ title, kind }) => (
-              <li key={title} className="rounded-md bg-canvas px-3 py-2 text-sm">
-                <span className="block font-semibold">{title}</span>
-                <span className="block text-xs text-muted">{kind}</span>
+            {results.map(({ id, title, kind }) => (
+              <li key={id}>
+                <a
+                  href={getTitlePath(id)}
+                  className="block rounded-md bg-canvas px-3 py-2 text-sm wrap-anywhere hover:text-highlight focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-inset"
+                  onMouseDown={(event) => {
+                    // Mantiene abierto el panel hasta que se active el enlace con el ratón.
+                    if (event.button === 0) event.preventDefault();
+                  }}
+                >
+                  <span className="block font-semibold">{title}</span>
+                  <span className="block text-xs text-muted">{kind}</span>
+                </a>
               </li>
             ))}
           </ul>
