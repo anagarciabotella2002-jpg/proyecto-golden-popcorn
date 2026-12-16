@@ -53,6 +53,8 @@ GoldenPopcorn/
 │   ├── App.tsx
 │   └── main.tsx
 ├── logo/
+├── docs/
+│   └── tareas/
 ├── README.md
 └── AGENTS.md
 ```
@@ -314,9 +316,9 @@ No comenzar una fase nueva sin autorización.
 
 - Mantener en `README.md` la información que se necesita para ejecutar, usar y contribuir al proyecto. Actualizarlo cuando cambie alguno de esos aspectos.
 - Usar `AGENTS.md` para las pautas de trabajo y las convenciones del proyecto.
-- Conservar los documentos que explican decisiones de fondo, como la inicialización del entorno o la definición de la identidad visual. Crear otros solo si aportan información que se seguirá consultando y no encaja en un documento existente.
-- No crear un Markdown por tarea. Los cambios puntuales, como añadir un logotipo, sustituir una imagen o ajustar el carrusel, se registran en los commits o en las pull requests.
-- Escribir la documentación en español, de forma breve y sin duplicar información.
+- Al finalizar cada tarea, incluso si es un cambio pequeño, crear un archivo Markdown en `docs/tareas/` con el nombre `AAAA-MM-DD-nombre-de-la-tarea.md`. Si ya existe, añadir un sufijo numérico para no sobrescribirlo.
+- Incluir la fecha, un resumen de lo realizado, los archivos relevantes, las decisiones que convenga explicar y las comprobaciones o pendientes.
+- Escribir las notas en español y de forma breve. Conservarlas hasta que la persona responsable del proyecto decida retirar alguna.
 
 ## No hagas
 
@@ -360,6 +362,7 @@ No comenzar una fase nueva sin autorización.
 - Revisar los posibles errores.
 - Explicar brevemente los cambios realizados.
 - Indicar los archivos creados o modificados.
+- Crear la nota de la tarea en `docs/tareas/`.
 - Actualizar la documentación existente si el cambio afecta a información que se seguirá consultando.
 - Esperar nuevas instrucciones.
 

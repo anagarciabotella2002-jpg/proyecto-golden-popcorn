@@ -31,6 +31,8 @@ El panel no requiere inicio de sesión por ahora. Los cambios se guardan en el n
 
 Las pautas del proyecto están en [`AGENTS.md`](AGENTS.md). El historial de cambios se consulta en Git y en las pull requests.
 
+Cada tarea se documenta en [`docs/tareas/`](docs/tareas/). Las notas describen el estado del proyecto en la fecha en que se realizaron.
+
 ## Documentación de referencia
 
 - [Inicialización del entorno](docs/tareas/2026-12-10-inicializacion.md): configuración original de las herramientas y comprobaciones de arranque.
