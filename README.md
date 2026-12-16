@@ -1,6 +1,6 @@
 # Golden Popcorn
 
-Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. La página de inicio incluye un carrusel de destacados, una galería de portadas y un buscador con un catálogo de ejemplo. Pulsa una portada de la galería o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
+Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. La página de inicio incluye un carrusel de destacados, una galería de portadas y un buscador. Pulsa una portada de la galería o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
 
 ## Desarrollo local
 
@@ -13,15 +13,31 @@ npm run dev
 
 Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para comprobar los tipos y compilar para producción, o `npm run preview` para previsualizar la compilación.
 
-## Panel de administración provisional
+## Conectar el catálogo a Supabase
+
+1. Crea un proyecto en Supabase. Abre **SQL Editor** y ejecuta una sola vez el contenido de la [migración del catálogo](supabase/migrations/20261216000000_create_catalog.sql). Crea la tabla de fichas, el almacenamiento de imágenes y sus permisos.
+2. Copia `.env.example` a `.env.local`. Rellena `VITE_SUPABASE_URL` con la URL del proyecto y `VITE_SUPABASE_PUBLISHABLE_KEY` con su clave publicable (`sb_publishable_…`), disponibles en **Connect** o en los ajustes de claves del proyecto. Reinicia `npm run dev`. Para desplegar, configura esas mismas variables antes de compilar. Usa HTTPS para el sitio publicado.
+3. En **Authentication → Users**, crea tu cuenta con correo y contraseña. Copia el ID de la cuenta y, desde **SQL Editor**, concédele acceso sustituyendo `UUID_DE_TU_USUARIO` por ese ID:
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"catalog_admin":true}'::jsonb
+   where id = 'UUID_DE_TU_USUARIO'::uuid;
+   ```
+
+4. Abre `/admin` e inicia sesión con esa cuenta. Añade un título y abre la portada en otro navegador o en una ventana privada para comprobar que la ficha es pública. Si ya tenías una sesión antes de conceder el permiso, cierra sesión y vuelve a entrar.
+
+El catálogo conectado empieza vacío. Las fichas de demostración y los títulos guardados antes en el navegador no se importan automáticamente. Si no defines ninguna variable, puedes seguir usando el modo de demostración local.
+
+## Panel de administración
 
 Pulsa **Admin** en el encabezado o abre `/admin` en el mismo sitio (por ejemplo, `http://localhost:5173/admin`).
 
-- **Títulos destacados:** edita o añade películas y series. Puedes subir la **Portada vertical** de cada ficha por separado del **Fondo del carrusel** (PNG, JPG o WebP de hasta 12 MB por imagen). Las tarjetas se muestran en proporción 2:3.
+- **Películas y series:** añade o edita fichas. Para publicar solo en el catálogo, basta con una **Portada vertical** (proporción 2:3). Si quieres que una ficha aparezca en el carrusel, sube un **Fondo horizontal**. Puedes quitarlo al editar la ficha; si era su única imagen, añade una portada vertical antes de guardar. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
 - **Secciones del catálogo:** edita la sección inicial o elige **Nueva sección** para crear un grupo como «Estrenos destacados». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
 - **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
 
-El panel no requiere inicio de sesión por ahora. Los cambios se guardan en el navegador para esa dirección y no se comparten con otros dispositivos o perfiles.
+Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede añadir o editar fichas y subir imágenes. Las fichas se guardan en PostgreSQL y las portadas y fondos en Supabase Storage. Las secciones y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
 
 ## Flujo de trabajo
 

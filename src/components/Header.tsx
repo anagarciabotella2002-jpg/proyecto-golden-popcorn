@@ -7,10 +7,11 @@ const upcomingSections = ['Novedades', 'Favoritos'];
 type HeaderProps = {
   icon: string | null;
   titles: CatalogTitle[];
+  isDemoCatalog: boolean;
   isHome: boolean;
 };
 
-export function Header({ icon, titles, isHome }: HeaderProps) {
+export function Header({ icon, titles, isHome, isDemoCatalog }: HeaderProps) {
   return (
     <header className="border-y border-muted/15 bg-surface">
       <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(12rem,16rem)] lg:px-8">
@@ -64,7 +65,7 @@ export function Header({ icon, titles, isHome }: HeaderProps) {
         </nav>
 
         <div className="min-w-0 md:col-span-2 lg:col-span-1">
-          <TitleSearch titles={titles} />
+          <TitleSearch titles={titles} isDemo={isDemoCatalog} />
         </div>
       </div>
     </header>

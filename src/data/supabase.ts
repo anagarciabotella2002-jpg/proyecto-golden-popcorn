@@ -1,0 +1,54 @@
+import { createClient } from '@supabase/supabase-js';
+import type { FeaturedEntry } from './featuredTitles';
+
+type TitleFields = Pick<FeaturedEntry, 'title' | 'kind' | 'genre' | 'teaser' | 'synopsis'>;
+
+export type CatalogTitleInsert = TitleFields & {
+  id: string;
+  backdrop_path?: string | null;
+  poster_path?: string;
+};
+
+export type CatalogTitleRow = TitleFields & {
+  id: string;
+  backdrop_path: string | null;
+  poster_path: string | null;
+  created_at: string;
+};
+
+type Database = {
+  public: {
+    Tables: {
+      catalog_titles: {
+        Row: CatalogTitleRow;
+        Insert: CatalogTitleInsert;
+        Update: Partial<Omit<CatalogTitleInsert, 'id'>>;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+  };
+};
+
+const url = import.meta.env.VITE_SUPABASE_URL?.trim();
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+
+function isProjectUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    const isLocal = ['localhost', '127.0.0.1'].includes(parsed.hostname);
+    return (parsed.protocol === 'https:' || (isLocal && parsed.protocol === 'http:'))
+      && parsed.pathname === '/' && !parsed.search && !parsed.hash && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
+export const supabase = url && isProjectUrl(url) && key?.startsWith('sb_publishable_')
+  ? createClient<Database>(url, key)
+  : null;
+
+export const catalogConfigError = !supabase && (url || key)
+  ? 'Comprueba la URL del proyecto y la clave publicable de Supabase.'
+  : null;

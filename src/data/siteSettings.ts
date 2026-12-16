@@ -1,5 +1,5 @@
 import { defaultCatalogSections, isCatalogSection, type CatalogSection } from './catalogSections';
-import { featuredTitles, getDefaultBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
+import { featuredTitles, getFeaturedBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
 import { isTitleImageData } from './titleImages';
 
 export type SiteSettings = {
@@ -39,9 +39,9 @@ function isFeaturedEntry(value: unknown): value is FeaturedEntry {
     && typeof entry.genre === 'string' && entry.genre.trim().length > 0
     && typeof entry.teaser === 'string' && entry.teaser.trim().length > 0
     && typeof entry.synopsis === 'string' && entry.synopsis.trim().length > 0
-    && (entry.imageUrl === undefined || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
+    && (entry.imageUrl == null || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
     && (entry.posterUrl === undefined || (typeof entry.posterUrl === 'string' && isTitleImageData(entry.posterUrl)))
-    && Boolean(entry.imageUrl || entry.posterUrl || getDefaultBackdrop(entry.id));
+    && Boolean(entry.posterUrl || getFeaturedBackdrop({ id: entry.id, imageUrl: entry.imageUrl }));
 }
 
 export function loadSiteSettings(): SiteSettings {

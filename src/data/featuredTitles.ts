@@ -9,7 +9,7 @@ export type CatalogTitle = {
   kind: (typeof titleKinds)[number];
   genre: string;
   synopsis: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   posterUrl?: string;
 };
 
@@ -20,16 +20,13 @@ const defaultBackdrops = new Map([
   ['arcane', { src: arcaneBackdrop, width: 1200, height: 728 }],
 ]);
 
-export function getDefaultBackdrop(id: string) {
-  return defaultBackdrops.get(id);
-}
+export function getFeaturedBackdrop(entry: Pick<CatalogTitle, 'id' | 'imageUrl'>) {
+  // Un fondo retirado no debe volver a aparecer en los títulos de demostración.
+  if (entry.imageUrl === null) return undefined;
 
-export function getFeaturedBackdrop(entry: CatalogTitle) {
   return entry.imageUrl
     ? { src: entry.imageUrl, width: undefined, height: undefined }
-    : getDefaultBackdrop(entry.id) ?? (entry.posterUrl
-      ? { src: entry.posterUrl, width: undefined, height: undefined }
-      : undefined);
+    : defaultBackdrops.get(entry.id);
 }
 
 export function getTitlePoster(entry: CatalogTitle) {

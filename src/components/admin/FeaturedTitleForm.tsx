@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { getFeaturedBackdrop, getTitlePoster, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
+import { getFeaturedBackdrop, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
 import { maxTitleUploadBytes, prepareTitleImage, titleImageTypes } from '../../data/titleImages';
 
 type FeaturedTitleFormProps = {
   entry?: FeaturedEntry;
-  onSave: (entry: FeaturedEntry) => void;
+  onSave: (entry: FeaturedEntry) => Promise<void>;
 };
 
 const fieldClass = 'mt-1 block w-full rounded-lg border border-muted/50 bg-canvas px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight';
@@ -42,8 +42,9 @@ function TitleImageField({ name, label, help, source, disabled }: TitleImageFiel
 export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [removeBackdrop, setRemoveBackdrop] = useState(false);
   const backdrop = entry && getFeaturedBackdrop(entry);
-  const poster = entry && getTitlePoster(entry);
+  const poster = entry?.posterUrl;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,15 +62,15 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
       const file = form.get(name);
       return file instanceof File && file.name ? file : null;
     };
-    const backdropFile = readFile('backdrop');
+    const backdropFile = removeBackdrop ? null : readFile('backdrop');
     const posterFile = readFile('poster');
 
     if (!title || !kind || !genre || !teaser || !synopsis) {
       setError('Completa el título, el tipo, el género, la descripción y la sinopsis.');
       return;
     }
-    if (!backdropFile && !posterFile && !backdrop) {
-      setError('Sube al menos un fondo del carrusel o una portada vertical.');
+    if (!posterFile && !poster && !backdropFile && (!backdrop || removeBackdrop)) {
+      setError('Añade una portada vertical para guardar la ficha sin fondo del carrusel.');
       return;
     }
     const invalidFile = [backdropFile, posterFile].some((file) => file
@@ -79,31 +80,29 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
       return;
     }
 
-    let imageUrl = entry?.imageUrl;
-    let posterUrl = entry?.posterUrl;
-    if (backdropFile || posterFile) {
-      setIsSaving(true);
+    setIsSaving(true);
+    try {
+      let imageUrl = removeBackdrop ? null : entry?.imageUrl;
+      let posterUrl = entry?.posterUrl;
       try {
         if (backdropFile) imageUrl = await prepareTitleImage(backdropFile);
         if (posterFile) posterUrl = await prepareTitleImage(posterFile);
       } catch {
         setError('No se pudo preparar una de las imágenes. Revisa los archivos elegidos.');
         return;
-      } finally {
-        setIsSaving(false);
       }
-    }
-
-    if (!formElement.isConnected) return;
-    try {
-      onSave({
+      if (!formElement.isConnected) return;
+      await onSave({
         id: entry?.id ?? (crypto.randomUUID?.() ?? `title-${Date.now()}`),
         title, kind, genre, teaser, synopsis,
         imageUrl, posterUrl,
       });
       formElement.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => { input.value = ''; });
-    } catch {
-      setError('No se pudo guardar la ficha. Comprueba que el navegador permita guardar datos y tenga espacio disponible.');
+      setRemoveBackdrop(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'No se pudo guardar la ficha. Inténtalo de nuevo.');
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -135,15 +134,23 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
         <textarea required name="synopsis" rows={4} maxLength={2000} defaultValue={entry?.synopsis} className={fieldClass} />
       </label>
       <p className="text-xs text-muted">
-        PNG, JPG o WebP de hasta 12 MB por imagen. {entry ? 'Selecciona solo las imágenes que quieras cambiar.' : 'Puedes subir una sola imagen para que se muestre tanto en el carrusel como en la galería.'}
+        PNG, JPG o WebP de hasta 12 MB por imagen. {entry ? 'Selecciona solo las imágenes que quieras cambiar.' : 'Una portada vertical es suficiente para publicar en el catálogo.'}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <TitleImageField name="poster" label="Portada vertical" help="Se muestra en las tarjetas. Proporción recomendada: 2:3." source={poster} disabled={isSaving} />
-        <TitleImageField name="backdrop" label="Fondo del carrusel" help="Se recomienda una imagen horizontal." source={backdrop?.src} disabled={isSaving} />
+        <div>
+          <TitleImageField name="backdrop" label="Fondo horizontal (opcional)" help="Añádelo si quieres destacar esta ficha en el carrusel." source={removeBackdrop ? undefined : backdrop?.src} disabled={isSaving || removeBackdrop} />
+          {backdrop && (
+            <label className="mt-3 flex items-start gap-2 text-sm text-muted">
+              <input type="checkbox" checked={removeBackdrop} disabled={isSaving} onChange={(event) => setRemoveBackdrop(event.currentTarget.checked)} className="mt-1 accent-highlight" />
+              Quitar el fondo y dejar de destacar esta ficha
+            </label>
+          )}
+        </div>
       </div>
       <div>
         <button type="submit" disabled={isSaving} className="min-h-11 rounded-lg bg-action px-4 py-2 text-sm font-bold hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight disabled:opacity-60">
-          {isSaving ? 'Preparando imágenes…' : entry ? 'Guardar cambios' : 'Añadir a portada'}
+          {isSaving ? 'Guardando ficha…' : entry ? 'Guardar cambios' : 'Añadir a portada'}
         </button>
       </div>
       {error && <p role="alert" className="text-sm font-medium text-highlight">{error}</p>}

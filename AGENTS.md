@@ -24,10 +24,10 @@ El proyecto se desarrolla de forma incremental.
 - Express.
 - APIs REST.
 
-### Base de datos (fase futura)
+### Base de datos y almacenamiento
 
-- MySQL.
-- Prisma como ORM.
+- Supabase (PostgreSQL) para las fichas del catálogo.
+- Supabase Storage para las portadas y fondos. Supabase Auth para el acceso al panel de administración.
 
 ### Testing (fase futura)
 
@@ -55,6 +55,8 @@ GoldenPopcorn/
 ├── logo/
 ├── docs/
 │   └── tareas/
+├── supabase/
+│   └── migrations/
 ├── README.md
 └── AGENTS.md
 ```
@@ -246,9 +248,9 @@ No incluir claves privadas de APIs en el código del frontend ni en el repositor
 
 ## Base de datos
 
-La base de datos utilizada en el futuro será MySQL.
+El catálogo utiliza Supabase. Los cambios de esquema se versionan en `supabase/migrations/`. La configuración local se explica en `README.md`.
 
-No crear bases de datos, tablas, modelos, migraciones ni conexiones hasta que se solicite expresamente.
+No ampliar la base de datos más allá del catálogo sin autorización.
 
 ## Principios
 

@@ -11,7 +11,7 @@ function normalizeTitle(value: string) {
     .replace(/\s+/g, ' ');
 }
 
-export function TitleSearch({ titles }: { titles: CatalogTitle[] }) {
+export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo: boolean }) {
   const searchId = useId();
   const resultsId = `${searchId}-results`;
   const searchInput = useRef<HTMLInputElement>(null);
@@ -22,7 +22,7 @@ export function TitleSearch({ titles }: { titles: CatalogTitle[] }) {
   const showResults = isOpen && normalizedQuery.length > 0;
   const results = (showResults ? titles : [])
     .filter(({ title }) => normalizeTitle(title).includes(normalizedQuery))
-    .filter(({ title, kind }, index, matches) => matches.findIndex((entry) => (
+    .filter(({ title, kind }, index, matches) => !isDemo || matches.findIndex((entry) => (
       normalizeTitle(entry.title) === normalizeTitle(title) && entry.kind === kind
     )) === index);
 
@@ -84,7 +84,7 @@ export function TitleSearch({ titles }: { titles: CatalogTitle[] }) {
         hidden={!showResults}
         className="absolute inset-x-0 top-full z-10 mt-2 rounded-lg border border-muted/30 bg-surface p-3 shadow-lg"
       >
-        <p className="text-xs font-semibold tracking-wider text-highlight uppercase">Catálogo de ejemplo</p>
+        <p className="text-xs font-semibold tracking-wider text-highlight uppercase">{isDemo ? 'Catálogo de ejemplo' : 'Catálogo'}</p>
         {results.length > 0 ? (
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">
             {results.map(({ id, title, kind }) => (
