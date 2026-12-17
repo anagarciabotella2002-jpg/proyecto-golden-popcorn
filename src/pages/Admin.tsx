@@ -4,16 +4,18 @@ import { FeaturedTitleForm } from '../components/admin/FeaturedTitleForm';
 import { SiteIconForm } from '../components/admin/SiteIconForm';
 import type { FeaturedEntry } from '../data/featuredTitles';
 import type { SiteSettings } from '../data/siteSettings';
+import type { TitleImageUploads } from '../data/titleImages';
 
 type AdminProps = {
   settings: SiteSettings;
   titles: FeaturedEntry[];
   isDemo: boolean;
   onSave: (changes: Partial<SiteSettings>) => void;
-  onSaveTitle: (entry: FeaturedEntry, isNew: boolean) => Promise<void>;
+  onSaveTitle: (entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) => Promise<void>;
+  onDownloadOriginal?: (path: string) => Promise<Blob>;
 };
 
-export function Admin({ settings, titles, isDemo, onSave, onSaveTitle }: AdminProps) {
+export function Admin({ settings, titles, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
   const [selectedId, setSelectedId] = useState<string | null>(titles[0]?.id ?? null);
   const [notice, setNotice] = useState('');
   const selectedTitle = titles.find(({ id }) => id === selectedId);
@@ -23,9 +25,9 @@ export function Admin({ settings, titles, isDemo, onSave, onSaveTitle }: AdminPr
     setNotice('');
   }
 
-  async function saveTitle(entry: FeaturedEntry) {
+  async function saveTitle(entry: FeaturedEntry, uploads: TitleImageUploads) {
     setNotice('');
-    await onSaveTitle(entry, !selectedTitle);
+    await onSaveTitle(entry, !selectedTitle, uploads);
     setSelectedId(entry.id);
     setNotice(selectedTitle ? 'Cambios guardados en la portada.' : 'Título añadido a la portada.');
   }
@@ -45,7 +47,7 @@ export function Admin({ settings, titles, isDemo, onSave, onSaveTitle }: AdminPr
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section aria-labelledby="admin-titles" className="min-w-0 rounded-2xl border border-muted/20 bg-surface p-4 sm:p-6">
           <h2 id="admin-titles" className="text-xl font-bold sm:text-2xl">Películas y series</h2>
-          <p className="mt-1 text-sm text-muted">Gestiona las fichas del catálogo. Añade un fondo horizontal para destacar una ficha en el carrusel.</p>
+          <p className="mt-1 text-sm text-muted">Gestiona las fichas del catálogo y elige cuáles aparecen en el carrusel de Inicio.</p>
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <label className="min-w-0 grow text-sm font-semibold">
               Ficha para editar
@@ -66,7 +68,7 @@ export function Admin({ settings, titles, isDemo, onSave, onSaveTitle }: AdminPr
               Añadir película o serie
             </button>
           </div>
-          <FeaturedTitleForm key={selectedTitle?.id ?? 'new'} entry={selectedTitle} onSave={saveTitle} />
+          <FeaturedTitleForm key={selectedTitle?.id ?? 'new'} entry={selectedTitle} onSave={saveTitle} onDownloadOriginal={onDownloadOriginal} />
           <p role="status" className={notice ? 'mt-3 text-sm font-medium text-highlight' : 'sr-only'}>{notice}</p>
         </section>
 

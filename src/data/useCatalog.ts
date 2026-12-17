@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FeaturedEntry } from './featuredTitles';
 import { catalogConfigError, supabase } from './supabase';
-import { listCatalogTitles, saveCatalogTitle } from './supabaseCatalog';
+import { downloadCatalogOriginal, listCatalogTitles, saveCatalogTitle } from './supabaseCatalog';
+import type { TitleImageUploads } from './titleImages';
+
+const client = supabase;
+const downloadOriginal = client ? (path: string) => downloadCatalogOriginal(client, path) : undefined;
 
 export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: FeaturedEntry[]) => void) {
   const [remoteTitles, setRemoteTitles] = useState<FeaturedEntry[]>([]);
@@ -28,13 +32,13 @@ export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: Fea
     setAttempt((value) => value + 1);
   }
 
-  async function save(entry: FeaturedEntry, isNew: boolean) {
+  async function save(entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) {
     const updateList = (titles: FeaturedEntry[], updated: FeaturedEntry) => isNew
       ? [...titles, updated]
       : titles.map((title) => title.id === updated.id ? updated : title);
 
     if (supabase) {
-      const saved = await saveCatalogTitle(supabase, entry, isNew);
+      const saved = await saveCatalogTitle(supabase, entry, isNew, uploads);
       setRemoteTitles((titles) => updateList(titles, saved));
     } else {
       try {
@@ -46,5 +50,5 @@ export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: Fea
   }
 
   const isDemo = !supabase && !catalogConfigError;
-  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save };
+  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save, downloadOriginal };
 }

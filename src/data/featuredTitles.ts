@@ -8,12 +8,20 @@ export type CatalogTitle = {
   title: string;
   kind: (typeof titleKinds)[number];
   genre: string;
+  teaser?: string;
   synopsis: string;
+  castMembers?: string[];
+  watchPlatforms?: string[];
   imageUrl?: string | null;
   posterUrl?: string;
 };
 
-export type FeaturedEntry = CatalogTitle & { teaser: string };
+export type FeaturedEntry = CatalogTitle & {
+  teaser: string;
+  featured?: boolean;
+  originalBackdropPath?: string;
+  originalPosterPath?: string;
+};
 
 const defaultBackdrops = new Map([
   ['dune', { src: duneBackdrop, width: 1200, height: 728 }],
@@ -31,6 +39,11 @@ export function getFeaturedBackdrop(entry: Pick<CatalogTitle, 'id' | 'imageUrl'>
 
 export function getTitlePoster(entry: CatalogTitle) {
   return entry.posterUrl ?? getFeaturedBackdrop(entry)?.src;
+}
+
+export function isTitleFeatured(entry: FeaturedEntry) {
+  // Mantiene la selección anterior mientras no se aplique la migración.
+  return entry.featured ?? Boolean(getFeaturedBackdrop(entry));
 }
 
 export const featuredTitles: FeaturedEntry[] = [

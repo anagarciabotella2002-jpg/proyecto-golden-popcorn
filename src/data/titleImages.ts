@@ -1,6 +1,8 @@
 export const titleImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
 export const maxTitleUploadBytes = 12 * 1024 * 1024;
 
+export type TitleImageUploads = Partial<Record<'backdrop' | 'poster', File>>;
+
 const maxTitleImageBytes = 384 * 1024;
 const maxEncodedLength = Math.ceil(maxTitleImageBytes / 3) * 4 + 32;
 

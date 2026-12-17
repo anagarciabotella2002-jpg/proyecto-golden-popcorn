@@ -29,15 +29,28 @@ Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para
 
 El catálogo conectado empieza vacío. Las fichas de demostración y los títulos guardados antes en el navegador no se importan automáticamente. Si no defines ninguna variable, puedes seguir usando el modo de demostración local.
 
+Ejecuta también la [migración de reparto y plataformas](supabase/migrations/20261216010000_add_cast_and_watch_platforms.sql) después de la inicial para habilitar estos dos campos. En el catálogo existente, la migración rellena los datos de *The Joker* si estaban vacíos.
+
+Aplica la [migración de imágenes originales](supabase/migrations/20261216020000_preserve_catalog_originals.sql) antes de subir nuevas portadas o fondos. Crea `catalog-originals`, el almacenamiento privado accesible desde Admin.
+
+Aplica la [migración de selección de destacados](supabase/migrations/20261217000000_select_featured_titles.sql) para elegir qué fichas aparecen en el carrusel. Conserva los títulos que ya estaban destacados.
+
 ## Panel de administración
 
 Pulsa **Admin** en el encabezado o abre `/admin` en el mismo sitio (por ejemplo, `http://localhost:5173/admin`).
 
-- **Películas y series:** añade o edita fichas. Para publicar solo en el catálogo, basta con una **Portada vertical** (proporción 2:3). Si quieres que una ficha aparezca en el carrusel, sube un **Fondo horizontal**. Puedes quitarlo al editar la ficha; si era su única imagen, añade una portada vertical antes de guardar. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
+- **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
+- **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.
 - **Secciones del catálogo:** edita la sección inicial o elige **Nueva sección** para crear un grupo como «Estrenos destacados». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
 - **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
 
 Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede añadir o editar fichas y subir imágenes. Las fichas se guardan en PostgreSQL y las portadas y fondos en Supabase Storage. Las secciones y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
+
+### Recuperar una imagen para revisarla
+
+Cada subida nueva guarda dos archivos: la versión optimizada que muestra la web y el original sin comprimir. En **Admin → Películas y series**, selecciona la ficha y pulsa **Descargar imagen original del carrusel** o **Descargar portada original**. Para revisarlo desde este proyecto, guarda o mueve el archivo descargado a `imagenes-revision/` en la raíz y comparte su nombre. Esa carpeta queda fuera de Git.
+
+Las imágenes subidas antes de activar los originales solo tienen la versión optimizada. Si conservas su archivo original, vuelve a subirlo para guardar ambas versiones.
 
 ## Flujo de trabajo
 

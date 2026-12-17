@@ -4,7 +4,7 @@ import { CatalogAdminGate } from './components/admin/CatalogAdminGate';
 import { CatalogGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
-import { getFeaturedBackdrop } from './data/featuredTitles';
+import { isTitleFeatured } from './data/featuredTitles';
 import { sampleTitles } from './data/sampleTitles';
 import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings } from './data/siteSettings';
 import { supabase } from './data/supabase';
@@ -58,11 +58,11 @@ export function App() {
   );
 
   if (isAdmin) {
-    const panel = catalogStatus || <Admin settings={settings} titles={catalog.titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} />;
+    const panel = catalogStatus || <Admin settings={settings} titles={catalog.titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />;
     return supabase ? <CatalogAdminGate client={supabase}>{panel}</CatalogAdminGate> : panel;
   }
 
-  const featuredTitles = catalog.titles.filter((title) => getFeaturedBackdrop(title));
+  const featuredTitles = catalog.titles.filter(isTitleFeatured);
 
   return (
     <>

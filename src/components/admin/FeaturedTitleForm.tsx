@@ -1,24 +1,54 @@
 import { useState, type FormEvent } from 'react';
-import { getFeaturedBackdrop, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
-import { maxTitleUploadBytes, prepareTitleImage, titleImageTypes } from '../../data/titleImages';
+import { getFeaturedBackdrop, isTitleFeatured, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
+import { maxTitleUploadBytes, prepareTitleImage, titleImageTypes, type TitleImageUploads } from '../../data/titleImages';
+
+type DownloadOriginal = (path: string) => Promise<Blob>;
 
 type FeaturedTitleFormProps = {
   entry?: FeaturedEntry;
-  onSave: (entry: FeaturedEntry) => Promise<void>;
+  onSave: (entry: FeaturedEntry, uploads: TitleImageUploads) => Promise<void>;
+  onDownloadOriginal?: DownloadOriginal;
 };
 
 const fieldClass = 'mt-1 block w-full rounded-lg border border-muted/50 bg-canvas px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight';
+
+function readDetailList(value: string) {
+  return [...new Set(value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean))];
+}
 
 type TitleImageFieldProps = {
   name: 'backdrop' | 'poster';
   label: string;
   help: string;
   source?: string;
+  originalPath?: string;
+  onDownloadOriginal?: DownloadOriginal;
   disabled: boolean;
 };
 
-function TitleImageField({ name, label, help, source, disabled }: TitleImageFieldProps) {
+function TitleImageField({ name, label, help, source, originalPath, onDownloadOriginal, disabled }: TitleImageFieldProps) {
   const id = `admin-title-${name}`;
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+
+  async function downloadOriginal() {
+    if (!originalPath || !onDownloadOriginal || isDownloading) return;
+    setDownloadError('');
+    setIsDownloading(true);
+    try {
+      const blob = await onDownloadOriginal(originalPath);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = originalPath.split('/').pop() ?? 'original';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (reason) {
+      setDownloadError(reason instanceof Error ? reason.message : 'No se pudo descargar el original.');
+    } finally {
+      setIsDownloading(false);
+    }
+  }
 
   return (
     <div>
@@ -35,11 +65,17 @@ function TitleImageField({ name, label, help, source, disabled }: TitleImageFiel
           className={`mt-3 rounded-lg object-cover ${name === 'poster' ? 'aspect-[2/3] w-20 object-[55%_center]' : 'aspect-video w-36'}`}
         />
       )}
+      {source && onDownloadOriginal && (originalPath ? (
+        <button type="button" className="mt-2 min-h-10 rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60" disabled={disabled || isDownloading} onClick={() => void downloadOriginal()}>
+          {isDownloading ? 'Descargando…' : name === 'poster' ? 'Descargar portada original' : 'Descargar imagen original del carrusel'}
+        </button>
+      ) : <p className="mt-2 text-xs text-muted">Original no disponible para esta imagen.</p>)}
+      {downloadError && <p role="alert" className="mt-1 text-xs text-highlight">{downloadError}</p>}
     </div>
   );
 }
 
-export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
+export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: FeaturedTitleFormProps) {
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [removeBackdrop, setRemoveBackdrop] = useState(false);
@@ -58,6 +94,9 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
     const genre = read('genre');
     const teaser = read('teaser');
     const synopsis = read('synopsis');
+    const castMembers = readDetailList(read('castMembers'));
+    const watchPlatforms = readDetailList(read('watchPlatforms'));
+    const featured = form.has('featured');
     const readFile = (name: string) => {
       const file = form.get(name);
       return file instanceof File && file.name ? file : null;
@@ -70,7 +109,7 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
       return;
     }
     if (!posterFile && !poster && !backdropFile && (!backdrop || removeBackdrop)) {
-      setError('Añade una portada vertical para guardar la ficha sin fondo del carrusel.');
+      setError('Añade una portada vertical o conserva una imagen para el carrusel.');
       return;
     }
     const invalidFile = [backdropFile, posterFile].some((file) => file
@@ -92,10 +131,22 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
         return;
       }
       if (!formElement.isConnected) return;
+      const previousRuleWouldFeature = !removeBackdrop && Boolean(backdropFile || backdrop);
+      const saveFeatured = entry
+        ? entry.featured !== undefined || featured !== previousRuleWouldFeature
+        : featured || Boolean(backdropFile);
       await onSave({
         id: entry?.id ?? (crypto.randomUUID?.() ?? `title-${Date.now()}`),
         title, kind, genre, teaser, synopsis,
+        featured: saveFeatured ? featured : undefined,
+        // Distingue borrar una lista existente de dejarla sin rellenar.
+        castMembers: castMembers.length || entry?.castMembers?.length ? castMembers : undefined,
+        watchPlatforms: watchPlatforms.length || entry?.watchPlatforms?.length ? watchPlatforms : undefined,
         imageUrl, posterUrl,
+        originalBackdropPath: entry?.originalBackdropPath,
+      }, {
+        backdrop: backdropFile ?? undefined,
+        poster: posterFile ?? undefined,
       });
       formElement.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => { input.value = ''; });
       setRemoveBackdrop(false);
@@ -133,17 +184,36 @@ export function FeaturedTitleForm({ entry, onSave }: FeaturedTitleFormProps) {
         Sinopsis
         <textarea required name="synopsis" rows={4} maxLength={2000} defaultValue={entry?.synopsis} className={fieldClass} />
       </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="text-sm font-semibold">
+          Reparto (opcional)
+          <textarea name="castMembers" rows={4} maxLength={2000} defaultValue={entry?.castMembers?.join('\n')} className={fieldClass} aria-describedby="admin-cast-help" />
+          <span id="admin-cast-help" className="mt-1 block text-xs font-normal text-muted">Un nombre por línea, en el orden en que quieras mostrarlos.</span>
+        </label>
+        <label className="text-sm font-semibold">
+          Dónde verla en España (opcional)
+          <textarea name="watchPlatforms" rows={4} maxLength={2000} defaultValue={entry?.watchPlatforms?.join('\n')} className={fieldClass} aria-describedby="admin-platforms-help" />
+          <span id="admin-platforms-help" className="mt-1 block text-xs font-normal text-muted">Una plataforma por línea. Si solo está de alquiler, indícalo junto al nombre.</span>
+        </label>
+      </div>
+      <label className="flex items-start gap-3 rounded-xl border border-highlight/25 bg-highlight/5 px-4 py-3 text-sm">
+        <input type="checkbox" name="featured" defaultChecked={entry ? isTitleFeatured(entry) : false} disabled={isSaving} className="mt-1 accent-highlight" />
+        <span>
+          <span className="block font-semibold">Destacar en el carrusel</span>
+          <span className="mt-1 block text-xs text-muted">Si no subes una imagen específica, se usa la portada vertical de esta ficha.</span>
+        </span>
+      </label>
       <p className="text-xs text-muted">
         PNG, JPG o WebP de hasta 12 MB por imagen. {entry ? 'Selecciona solo las imágenes que quieras cambiar.' : 'Una portada vertical es suficiente para publicar en el catálogo.'}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <TitleImageField name="poster" label="Portada vertical" help="Se muestra en las tarjetas. Proporción recomendada: 2:3." source={poster} disabled={isSaving} />
+        <TitleImageField name="poster" label="Portada vertical" help="Se muestra en las tarjetas. Proporción recomendada: 2:3." source={poster} originalPath={entry?.originalPosterPath} onDownloadOriginal={onDownloadOriginal} disabled={isSaving} />
         <div>
-          <TitleImageField name="backdrop" label="Fondo horizontal (opcional)" help="Añádelo si quieres destacar esta ficha en el carrusel." source={removeBackdrop ? undefined : backdrop?.src} disabled={isSaving || removeBackdrop} />
+          <TitleImageField name="backdrop" label="Imagen del carrusel (opcional)" help="Recomendamos una imagen cuadrada. Si la dejas vacía, el carrusel usa la portada vertical." source={removeBackdrop ? undefined : backdrop?.src} originalPath={entry?.originalBackdropPath} onDownloadOriginal={onDownloadOriginal} disabled={isSaving || removeBackdrop} />
           {backdrop && (
             <label className="mt-3 flex items-start gap-2 text-sm text-muted">
               <input type="checkbox" checked={removeBackdrop} disabled={isSaving} onChange={(event) => setRemoveBackdrop(event.currentTarget.checked)} className="mt-1 accent-highlight" />
-              Quitar el fondo y dejar de destacar esta ficha
+              Quitar la imagen específica del carrusel
             </label>
           )}
         </div>

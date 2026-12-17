@@ -29,6 +29,10 @@ export function isSiteIcon(value: unknown): value is string {
     && /^data:image\/(png|jpeg|webp);base64,[a-z\d+/]+=*$/i.test(value);
 }
 
+function isOptionalDetailList(value: unknown) {
+  return value === undefined || (Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim().length > 0));
+}
+
 function isFeaturedEntry(value: unknown): value is FeaturedEntry {
   if (!value || typeof value !== 'object') return false;
 
@@ -39,6 +43,8 @@ function isFeaturedEntry(value: unknown): value is FeaturedEntry {
     && typeof entry.genre === 'string' && entry.genre.trim().length > 0
     && typeof entry.teaser === 'string' && entry.teaser.trim().length > 0
     && typeof entry.synopsis === 'string' && entry.synopsis.trim().length > 0
+    && (entry.featured === undefined || typeof entry.featured === 'boolean')
+    && isOptionalDetailList(entry.castMembers) && isOptionalDetailList(entry.watchPlatforms)
     && (entry.imageUrl == null || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
     && (entry.posterUrl === undefined || (typeof entry.posterUrl === 'string' && isTitleImageData(entry.posterUrl)))
     && Boolean(entry.posterUrl || getFeaturedBackdrop({ id: entry.id, imageUrl: entry.imageUrl }));

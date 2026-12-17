@@ -5,14 +5,24 @@ type TitleFields = Pick<FeaturedEntry, 'title' | 'kind' | 'genre' | 'teaser' | '
 
 export type CatalogTitleInsert = TitleFields & {
   id: string;
+  is_featured?: boolean;
   backdrop_path?: string | null;
   poster_path?: string;
+  original_backdrop_path?: string | null;
+  original_poster_path?: string;
+  cast_members?: string[];
+  watch_platforms?: string[];
 };
 
 export type CatalogTitleRow = TitleFields & {
   id: string;
+  is_featured?: boolean;
   backdrop_path: string | null;
   poster_path: string | null;
+  original_backdrop_path?: string | null;
+  original_poster_path?: string | null;
+  cast_members?: string[];
+  watch_platforms?: string[];
   created_at: string;
 };
 
