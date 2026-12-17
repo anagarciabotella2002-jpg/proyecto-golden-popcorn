@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import defaultFavicon from '../logo/favicon.png';
-import { CatalogAdminGate } from './components/admin/CatalogAdminGate';
+import { CatalogAdminGate, isCatalogAdmin } from './components/admin/CatalogAdminGate';
 import { CatalogGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
@@ -10,13 +10,18 @@ import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings 
 import { supabase } from './data/supabase';
 import { getTitleId, titlePathPrefix } from './data/titlePaths';
 import { useCatalog } from './data/useCatalog';
+import { useSession } from './data/useSession';
 import { Admin } from './pages/Admin';
 import { TitleDetails } from './pages/TitleDetails';
+
+const Account = lazy(() => import('./pages/Account').then(({ Account }) => ({ default: Account })));
 
 export function App() {
   const [settings, setSettings] = useState(loadSiteSettings);
   const { pathname } = window.location;
   const isAdmin = /^\/admin\/?$/.test(pathname);
+  const isAccount = /^\/cuenta\/?$/.test(pathname);
+  const session = useSession();
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }));
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
@@ -24,7 +29,7 @@ export function App() {
   const activeTitle = titles.find(({ id }) => id === titleId);
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
-    : 'Golden Popcorn';
+    : isAccount ? 'Mi cuenta | Golden Popcorn' : isAdmin ? 'Administración | Golden Popcorn' : 'Golden Popcorn';
 
   useEffect(() => {
     document.getElementById('site-icon')?.setAttribute('href', settings.icon ?? defaultFavicon);
@@ -57,26 +62,30 @@ export function App() {
     </main>
   );
 
-  if (isAdmin) {
-    const panel = catalogStatus || <Admin settings={settings} titles={catalog.titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />;
-    return supabase ? <CatalogAdminGate client={supabase}>{panel}</CatalogAdminGate> : panel;
-  }
-
   const featuredTitles = catalog.titles.filter(isTitleFeatured);
+  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} /> : (
+    <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
+      {catalog.titles.length > 0 ? (
+        <>
+          {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
+          <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />
+        </>
+      ) : <p className="py-4 text-muted">Aún no hay películas ni series en el catálogo.</p>}
+    </main>
+  ));
 
   return (
     <>
-      <Header icon={settings.icon} titles={titles} isHome={!isTitlePage} isDemoCatalog={catalog.isDemo} />
-      {catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} /> : (
-        <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
-          {catalog.titles.length > 0 ? (
-            <>
-              {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
-              <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />
-            </>
-          ) : <p className="py-4 text-muted">Aún no hay películas ni series en el catálogo.</p>}
-        </main>
-      ))}
+      <Header icon={settings.icon} titles={titles} isHome={pathname === '/'} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={isCatalogAdmin(session)} isAccount={isAccount} />
+      {isAccount ? (
+        <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
+          <Account session={session} />
+        </Suspense>
+      ) : isAdmin ? (
+        <CatalogAdminGate session={session}>
+          {catalogStatus || <Admin settings={settings} titles={catalog.titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
+        </CatalogAdminGate>
+      ) : catalogPage}
     </>
   );
 }

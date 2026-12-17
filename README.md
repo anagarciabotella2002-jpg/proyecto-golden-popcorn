@@ -25,7 +25,7 @@ Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para
    where id = 'UUID_DE_TU_USUARIO'::uuid;
    ```
 
-4. Abre `/admin` e inicia sesión con esa cuenta. Añade un título y abre la portada en otro navegador o en una ventana privada para comprobar que la ficha es pública. Si ya tenías una sesión antes de conceder el permiso, cierra sesión y vuelve a entrar.
+4. Inicia sesión con esa cuenta en `/cuenta`. El enlace **Admin** aparecerá en el encabezado. Añade un título y abre la portada en una ventana privada para comprobar que la ficha es pública. Si la sesión ya estaba abierta antes de conceder el permiso, cierra sesión y vuelve a entrar.
 
 El catálogo conectado empieza vacío. Las fichas de demostración y los títulos guardados antes en el navegador no se importan automáticamente. Si no defines ninguna variable, puedes seguir usando el modo de demostración local.
 
@@ -35,9 +35,20 @@ Aplica la [migración de imágenes originales](supabase/migrations/2026121602000
 
 Aplica la [migración de selección de destacados](supabase/migrations/20261217000000_select_featured_titles.sql) para elegir qué fichas aparecen en el carrusel. Conserva los títulos que ya estaban destacados.
 
+## Cuentas y correo de Supabase Auth
+
+- **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Las cuentas administradoras se autorizan desde Supabase con el permiso `catalog_admin`, como se indica arriba.
+- **Cambio de contraseña:** se hace desde **Mi cuenta** con la contraseña actual. Si la olvidaste, selecciona **¿Olvidaste tu contraseña?**, introduce el código que recibas y elige una nueva.
+
+Para habilitar el envío en tu proyecto de Supabase:
+
+1. En **Authentication → URL Configuration**, añade `http://localhost:5173/cuenta` a **Redirect URLs**. Para un sitio publicado, configura **Site URL** con su URL HTTPS y añade también su dirección `/cuenta` a **Redirect URLs**.
+2. Deja activa la confirmación por correo para el registro. En **Authentication → Email Templates**, abre **Reset password** y pega el contenido de [`supabase/templates/recovery.html`](supabase/templates/recovery.html). La plantilla usa `{{ .Token }}` para enviar el código que espera el formulario.
+3. Configura **Custom SMTP** para que reciban correos las personas ajenas al equipo de Supabase. El servicio de correo predeterminado de Supabase solo envía a direcciones autorizadas del equipo.
+
 ## Panel de administración
 
-Pulsa **Admin** en el encabezado o abre `/admin` en el mismo sitio (por ejemplo, `http://localhost:5173/admin`).
+Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).
 
 - **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
 - **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.

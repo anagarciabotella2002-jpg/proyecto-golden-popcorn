@@ -9,9 +9,12 @@ type HeaderProps = {
   titles: CatalogTitle[];
   isDemoCatalog: boolean;
   isHome: boolean;
+  hasSession: boolean;
+  showAdmin: boolean;
+  isAccount: boolean;
 };
 
-export function Header({ icon, titles, isHome, isDemoCatalog }: HeaderProps) {
+export function Header({ icon, titles, isHome, isDemoCatalog, hasSession, showAdmin, isAccount }: HeaderProps) {
   return (
     <header className="border-y border-muted/15 bg-surface">
       <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(12rem,16rem)] lg:px-8">
@@ -53,12 +56,16 @@ export function Header({ icon, titles, isHome, isDemoCatalog }: HeaderProps) {
                 </span>
               </li>
             ))}
+            {showAdmin && (
+              <li>
+                <a href="/admin" className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
+                  Admin
+                </a>
+              </li>
+            )}
             <li>
-              <a
-                href="/admin"
-                className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight"
-              >
-                Admin
+              <a href="/cuenta" aria-current={isAccount ? 'page' : undefined} className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
+                {hasSession ? 'Mi cuenta' : 'Iniciar sesión'}
               </a>
             </li>
           </ul>

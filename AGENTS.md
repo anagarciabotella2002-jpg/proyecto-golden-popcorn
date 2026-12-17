@@ -27,7 +27,7 @@ El proyecto se desarrolla de forma incremental.
 ### Base de datos y almacenamiento
 
 - Supabase (PostgreSQL) para las fichas del catálogo.
-- Supabase Storage para las portadas y fondos. Supabase Auth para el acceso al panel de administración.
+- Supabase Storage para las portadas y fondos. Supabase Auth para las cuentas de usuario y el acceso al panel de administración.
 
 ### Testing (fase futura)
 
