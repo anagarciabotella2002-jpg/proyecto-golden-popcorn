@@ -8,13 +8,14 @@ import { adminPages, type AdminPage } from '../data/adminPages';
 import type { CatalogTitle, FeaturedEntry } from '../data/featuredTitles';
 import type { SiteSettings } from '../data/siteSettings';
 import type { TitleImageUploads } from '../data/titleImages';
-import { useGenreSections } from '../data/useGenreSections';
+import type { useGenreSections } from '../data/useGenreSections';
 
 type AdminProps = {
   page: AdminPage;
   settings: SiteSettings;
   titles: FeaturedEntry[];
   genreTitles: CatalogTitle[];
+  genres: ReturnType<typeof useGenreSections>;
   isDemo: boolean;
   onSave: (changes: Partial<SiteSettings>) => void;
   onSaveTitle: (entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) => Promise<void>;
@@ -55,13 +56,11 @@ function TitleEditor({ titles, onSaveTitle, onDownloadOriginal }: Pick<AdminProp
   );
 }
 
-function GenreEditor({ settings, genreTitles, onSave }: Pick<AdminProps, 'settings' | 'genreTitles' | 'onSave'>) {
-  const genres = useGenreSections(settings.genreSections, (genreSections) => onSave({ genreSections }));
-
+function GenreEditor({ genres, genreTitles }: Pick<AdminProps, 'genres' | 'genreTitles'>) {
   return (
     <section aria-labelledby="admin-genres" className={panelClass}>
       <h2 id="admin-genres" className="text-xl font-bold sm:text-2xl">Secciones por género</h2>
-      <p className="mt-1 text-sm text-muted">Crea géneros y asocia películas y series cuando quieras. Por ahora los bloques por género no se muestran en Inicio.</p>
+      <p className="mt-1 text-sm text-muted">Crea géneros y asocia películas y series cuando quieras. Los géneros con fichas se muestran debajo del carrusel de Inicio.</p>
       {genres.isLoading ? <p role="status" className="mt-3 text-sm text-muted">Cargando secciones por género…</p> : genres.error ? (
         <>
           <p role="alert" className="mt-3 text-sm text-highlight">{genres.error}</p>
@@ -72,7 +71,7 @@ function GenreEditor({ settings, genreTitles, onSave }: Pick<AdminProps, 'settin
   );
 }
 
-export function Admin({ page, settings, titles, genreTitles, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
+export function Admin({ page, settings, titles, genreTitles, genres, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <a href="/" className="inline-flex rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">
@@ -94,7 +93,7 @@ export function Admin({ page, settings, titles, genreTitles, isDemo, onSave, onS
         {page.id === 'titles' ? (
           <TitleEditor titles={titles} onSaveTitle={onSaveTitle} onDownloadOriginal={onDownloadOriginal} />
         ) : page.id === 'genres' ? (
-          <GenreEditor settings={settings} genreTitles={genreTitles} onSave={onSave} />
+          <GenreEditor genres={genres} genreTitles={genreTitles} />
         ) : (
           <div className="grid items-start gap-5 sm:grid-cols-2">
             <CatalogSectionsForm sections={settings.catalogSections} titles={titles} onSave={(catalogSections) => onSave({ catalogSections })} />

@@ -34,6 +34,11 @@ export function matchesGenre(titleGenre: string, sectionGenre: string) {
     .some((alias) => title.includes(` ${alias} `));
 }
 
+export function getGenreEntries<T extends { id: string; genre: string }>(section: GenreSection, titles: T[]) {
+  const manualIds = new Set(section.titleIds);
+  return titles.filter(({ id, genre }) => manualIds.has(id) || (section.autoInclude && matchesGenre(genre, section.genre)));
+}
+
 export function isGenreSection(value: unknown): value is GenreSection {
   if (!value || typeof value !== 'object') return false;
   const section = value as Partial<GenreSection>;

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import defaultFavicon from '../logo/favicon.png';
 import { CatalogAdminGate, isCatalogAdmin } from './components/admin/CatalogAdminGate';
-import { CatalogGallery } from './components/CatalogGallery';
+import { CatalogGallery, GenreGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
 import { getAdminPage } from './data/adminPages';
@@ -11,6 +11,7 @@ import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings 
 import { supabase } from './data/supabase';
 import { getTitleId, titlePathPrefix } from './data/titlePaths';
 import { useCatalog } from './data/useCatalog';
+import { useGenreSections } from './data/useGenreSections';
 import { useSession } from './data/useSession';
 import { Admin } from './pages/Admin';
 import { TitleDetails } from './pages/TitleDetails';
@@ -25,6 +26,8 @@ export function App() {
   const session = useSession();
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }));
+  const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage;
+  const genres = useGenreSections(settings.genreSections, (genreSections) => updateSettings({ genreSections }), usesGenres);
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
   const titleId = getTitleId(pathname);
   const activeTitle = titles.find(({ id }) => id === titleId);
@@ -69,6 +72,7 @@ export function App() {
       {catalog.titles.length > 0 ? (
         <>
           {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
+          {!genres.isLoading && <GenreGallery sections={genres.sections} titles={titles} />}
           <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />
         </>
       ) : <p className="py-4 text-muted">Aún no hay películas ni series en el catálogo.</p>}
@@ -84,7 +88,7 @@ export function App() {
         </Suspense>
       ) : adminPage ? (
         <CatalogAdminGate session={session}>
-          {catalogStatus || <Admin page={adminPage} settings={settings} titles={catalog.titles} genreTitles={titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
+          {catalogStatus || <Admin page={adminPage} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
         </CatalogAdminGate>
       ) : catalogPage}
     </>

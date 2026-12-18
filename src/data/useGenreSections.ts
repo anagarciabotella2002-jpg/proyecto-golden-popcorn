@@ -6,14 +6,14 @@ function toSection({ id, heading, genre, auto_include, title_ids }: GenreSection
   return { id, heading, genre, autoInclude: auto_include, titleIds: title_ids };
 }
 
-export function useGenreSections(localSections: GenreSection[], saveLocal: (sections: GenreSection[]) => void) {
+export function useGenreSections(localSections: GenreSection[], saveLocal: (sections: GenreSection[]) => void, enabled: boolean) {
   const [remoteSections, setRemoteSections] = useState(defaultGenreSections);
-  const [isLoading, setIsLoading] = useState(Boolean(supabase));
+  const [isLoading, setIsLoading] = useState(enabled && Boolean(supabase));
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!enabled || !supabase) return;
     const table = supabase.from('catalog_genre_sections');
     const controller = new AbortController();
     async function load() {
@@ -40,7 +40,7 @@ export function useGenreSections(localSections: GenreSection[], saveLocal: (sect
       if (!controller.signal.aborted) setIsLoading(false);
     });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, enabled]);
 
   function retry() {
     setError('');
