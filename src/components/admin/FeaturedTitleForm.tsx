@@ -132,14 +132,10 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
         return;
       }
       if (!formElement.isConnected) return;
-      const previousRuleWouldFeature = !removeBackdrop && Boolean(backdropFile || backdrop);
-      const saveFeatured = entry
-        ? entry.featured !== undefined || featured !== previousRuleWouldFeature
-        : featured || Boolean(backdropFile);
       await onSave({
         id: entry?.id ?? (crypto.randomUUID?.() ?? `title-${Date.now()}`),
         title, kind, genre, teaser, synopsis,
-        featured: saveFeatured ? featured : undefined,
+        featured,
         // Distingue borrar una lista existente de dejarla sin rellenar.
         castMembers: castMembers.length || entry?.castMembers?.length ? castMembers : undefined,
         watchPlatforms: watchPlatforms.length || entry?.watchPlatforms?.length ? watchPlatforms : undefined,
@@ -202,7 +198,7 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
         <input type="checkbox" name="featured" defaultChecked={entry ? isTitleFeatured(entry) : false} disabled={isSaving} className="mt-1 accent-highlight" />
         <span>
           <span className="block font-semibold">Destacar en el carrusel</span>
-          <span className="mt-1 block text-xs text-muted">Si no subes una imagen específica, se usa la portada vertical de esta ficha.</span>
+          <span className="mt-1 block text-xs text-muted">Incluye esta ficha en el carrusel de Inicio y en el de su tipo. Si no subes una imagen específica, se usa la portada vertical.</span>
         </span>
       </label>
       <p className="text-xs text-muted">
@@ -222,7 +218,7 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
       </div>
       <div>
         <button type="submit" disabled={isSaving} className="min-h-11 rounded-lg bg-action px-4 py-2 text-sm font-bold hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight disabled:opacity-60">
-          {isSaving ? 'Guardando ficha…' : entry ? 'Guardar cambios' : 'Añadir a portada'}
+          {isSaving ? 'Guardando ficha…' : entry ? 'Guardar cambios' : 'Añadir al catálogo'}
         </button>
       </div>
       {error && <p role="alert" className="text-sm font-medium text-highlight">{error}</p>}

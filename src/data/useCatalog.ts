@@ -7,24 +7,56 @@ import type { TitleImageUploads } from './titleImages';
 const client = supabase;
 const downloadOriginal = client ? (path: string) => downloadCatalogOriginal(client, path) : undefined;
 
-export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: FeaturedEntry[]) => void) {
+export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: FeaturedEntry[]) => void, refreshOnReturn: boolean) {
   const [remoteTitles, setRemoteTitles] = useState<FeaturedEntry[]>([]);
   const [isLoading, setIsLoading] = useState(Boolean(supabase));
   const [error, setError] = useState(catalogConfigError);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!supabase) return;
-    const controller = new AbortController();
-    void listCatalogTitles(supabase, controller.signal).then((titles) => {
-      if (!controller.signal.aborted) setRemoteTitles(titles);
-    }).catch(() => {
-      if (!controller.signal.aborted) setError('No se pudo cargar el catálogo. Comprueba tu conexión e inténtalo de nuevo.');
-    }).finally(() => {
-      if (!controller.signal.aborted) setIsLoading(false);
-    });
-    return () => controller.abort();
-  }, [attempt]);
+    const catalogClient = supabase;
+    if (!catalogClient) return;
+    let pending: AbortController | undefined;
+
+    const load = (background = false) => {
+      if (pending) return;
+      const request = new AbortController();
+      pending = request;
+      void listCatalogTitles(catalogClient, request.signal).then((titles) => {
+        if (request.signal.aborted) return;
+        setRemoteTitles(titles);
+        setError(null);
+      }).catch(() => {
+        if (!request.signal.aborted && !background) setError('No se pudo cargar el catálogo. Comprueba tu conexión e inténtalo de nuevo.');
+      }).finally(() => {
+        pending = undefined;
+        if (!request.signal.aborted && !background) setIsLoading(false);
+      });
+    };
+
+    function refreshVisibleCatalog() {
+      if (!document.hidden) load(true);
+    }
+
+    function refreshRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) refreshVisibleCatalog();
+    }
+
+    load();
+    if (refreshOnReturn) {
+      window.addEventListener('focus', refreshVisibleCatalog);
+      window.addEventListener('pageshow', refreshRestoredPage);
+      document.addEventListener('visibilitychange', refreshVisibleCatalog);
+    }
+    return () => {
+      pending?.abort();
+      if (refreshOnReturn) {
+        window.removeEventListener('focus', refreshVisibleCatalog);
+        window.removeEventListener('pageshow', refreshRestoredPage);
+        document.removeEventListener('visibilitychange', refreshVisibleCatalog);
+      }
+    };
+  }, [attempt, refreshOnReturn]);
 
   function retry() {
     setError(null);

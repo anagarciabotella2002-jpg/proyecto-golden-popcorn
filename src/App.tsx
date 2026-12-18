@@ -28,7 +28,7 @@ export function App() {
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const session = useSession();
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
-  const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }));
+  const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }), !adminPage && !isAccount);
   const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage;
   const genres = useGenreSections(settings.genreSections, (genreSections) => updateSettings({ genreSections }), usesGenres);
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
@@ -75,10 +75,9 @@ export function App() {
   const featuredTitles = catalog.titles.filter((entry) => (!category || entry.kind === category.kind) && isTitleFeatured(entry));
   const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
-      {category && <h1 className="mb-5 text-3xl font-black tracking-tight sm:text-4xl">{category.label}</h1>}
       {categoryTitles.length > 0 ? (
         <>
-          {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} titleHeading={category ? 'h2' : 'h1'} />}
+          {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
           {!genres.isLoading && <GenreGallery sections={genres.sections} titles={categoryTitles} remainingHeading={categoryLabel && `Más ${categoryLabel}`} />}
           {!category && <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />}
         </>

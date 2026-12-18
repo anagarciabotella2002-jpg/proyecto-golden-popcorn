@@ -3,11 +3,10 @@ import { getFeaturedBackdrop, type FeaturedEntry } from '../data/featuredTitles'
 
 type FeaturedTitleProps = {
   entry: FeaturedEntry;
-  titleHeading: 'h1' | 'h2';
   onSynopsisToggle: (isOpen: boolean) => void;
 };
 
-export function FeaturedTitle({ entry, titleHeading: Heading, onSynopsisToggle }: FeaturedTitleProps) {
+export function FeaturedTitle({ entry, onSynopsisToggle }: FeaturedTitleProps) {
   const [isSynopsisOpen, setIsSynopsisOpen] = useState(false);
   const synopsisId = useId();
   const artwork = getFeaturedBackdrop(entry)?.src ?? entry.posterUrl;
@@ -33,9 +32,9 @@ export function FeaturedTitle({ entry, titleHeading: Heading, onSynopsisToggle }
               <span aria-hidden="true" className="h-px w-5 bg-highlight" />
               En portada
             </p>
-            <Heading className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
+            <h1 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
               {entry.title}
-            </Heading>
+            </h1>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-muted">
               <span>{entry.kind}</span>
               <span aria-hidden="true">·</span>

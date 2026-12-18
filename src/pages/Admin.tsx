@@ -40,7 +40,7 @@ function TitleEditor({ titles, onSaveTitle, onDownloadOriginal }: Pick<AdminProp
     setNotice('');
     await onSaveTitle(entry, !selectedTitle, uploads);
     setSelectedId(entry.id);
-    setNotice(selectedTitle ? 'Cambios guardados en la portada.' : 'Título añadido a la portada.');
+    setNotice(entry.featured ? 'Ficha guardada y destacada en el carrusel.' : 'Ficha guardada en el catálogo.');
   }
 
   return (

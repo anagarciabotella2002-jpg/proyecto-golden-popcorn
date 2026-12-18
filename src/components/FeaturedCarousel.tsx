@@ -4,7 +4,7 @@ import { FeaturedTitle } from './FeaturedTitle';
 
 const rotationInterval = 8000;
 
-export function FeaturedCarousel({ titles, titleHeading = 'h1' }: { titles: FeaturedEntry[]; titleHeading?: 'h1' | 'h2' }) {
+export function FeaturedCarousel({ titles }: { titles: FeaturedEntry[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isSynopsisOpen, setIsSynopsisOpen] = useState(false);
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
@@ -32,7 +32,7 @@ export function FeaturedCarousel({ titles, titleHeading = 'h1' }: { titles: Feat
       }}
     >
       <div role="group" aria-roledescription="diapositiva" aria-label={`${visibleIndex + 1} de ${titles.length}`}>
-        <FeaturedTitle key={activeTitle.id} entry={activeTitle} titleHeading={titleHeading} onSynopsisToggle={setIsSynopsisOpen} />
+        <FeaturedTitle key={activeTitle.id} entry={activeTitle} onSynopsisToggle={setIsSynopsisOpen} />
       </div>
     </section>
   );
