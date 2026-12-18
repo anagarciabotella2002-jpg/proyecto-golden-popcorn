@@ -67,8 +67,8 @@ export function CatalogSectionsForm({ sections, titles, onSave }: CatalogSection
 
   return (
     <section aria-labelledby="admin-catalog" className="min-w-0 rounded-2xl border border-muted/20 bg-surface p-4 sm:p-6">
-      <h2 id="admin-catalog" className="text-xl font-bold sm:text-2xl">Secciones del catálogo</h2>
-      <p className="mt-1 text-sm text-muted">Organiza las portadas de la página principal en grupos con su propio encabezado y descripción.</p>
+      <h2 id="admin-catalog" className="text-xl font-bold sm:text-2xl">Secciones personalizadas</h2>
+      <p className="mt-1 text-sm text-muted">Crea bloques para Inicio, como «Estrenos destacados», con su propio encabezado y descripción.</p>
       <label className="mt-5 block text-sm font-semibold">
         Sección para editar
         <select className={fieldClass} value={selectedSection?.id ?? ''} onChange={(event) => selectSection(event.currentTarget.value || null)}>
@@ -102,7 +102,7 @@ export function CatalogSectionsForm({ sections, titles, onSave }: CatalogSection
         </fieldset>
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className="min-h-11 rounded-lg bg-action px-4 py-2 text-sm font-bold hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight">
-            {selectedSection ? 'Guardar sección' : 'Añadir sección'}
+            {selectedSection ? 'Guardar sección' : 'Añadir sección personalizada'}
           </button>
           {selectedSection && (
             <button type="button" onClick={removeSection} className="rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">

@@ -91,19 +91,19 @@ export function GenreSectionsForm({ sections, titles, onSave, onRemove }: GenreS
       setError('Escribe un encabezado y un género válidos.');
       return;
     }
-    void runAction(() => onSave(section, !selected), section.id, selected ? 'Sección actualizada.' : 'Sección añadida.');
+    void runAction(() => onSave(section, !selected), section.id, selected ? 'Género actualizado.' : 'Género añadido.');
   }
 
   return (
     <>
       <label className="mt-5 block text-sm font-semibold">
-        Sección para editar
+        Género para editar
         <select className={fieldClass} disabled={isSaving} value={selected?.id ?? ''} onChange={(event) => {
           setSelectedId(event.currentTarget.value);
           setNotice('');
           setError('');
         }}>
-          <option value="">Nueva sección</option>
+          <option value="">Nuevo género</option>
           {sections.map(({ id, heading }) => <option key={id} value={id}>{heading}</option>)}
         </select>
       </label>
@@ -111,11 +111,11 @@ export function GenreSectionsForm({ sections, titles, onSave, onRemove }: GenreS
         <GenreSectionFields key={selected?.id ?? 'new'} section={selected} titles={titles} disabled={isSaving} />
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={isSaving} className="min-h-11 rounded-lg bg-action px-4 py-2 text-sm font-bold hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight disabled:opacity-60">
-            {isSaving ? 'Guardando…' : selected ? 'Guardar sección' : 'Añadir sección'}
+            {isSaving ? 'Guardando…' : selected ? 'Guardar género' : 'Añadir género'}
           </button>
           {selected && (
-            <button type="button" disabled={isSaving} onClick={() => void runAction(() => onRemove(selected.id), '', 'Sección eliminada.')} className="rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60">
-              Eliminar sección
+            <button type="button" disabled={isSaving} onClick={() => void runAction(() => onRemove(selected.id), '', 'Género eliminado.')} className="rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60">
+              Eliminar género
             </button>
           )}
         </div>

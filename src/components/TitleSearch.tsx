@@ -1,15 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { CatalogTitle } from '../data/featuredTitles';
+import { normalizeTitle } from '../data/normalizeTitle';
 import { getTitlePath } from '../data/titlePaths';
-
-function normalizeTitle(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, ' ');
-}
 
 export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo: boolean }) {
   const searchId = useId();

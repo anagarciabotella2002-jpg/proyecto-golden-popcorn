@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AdminTitlePicker } from '../components/admin/AdminTitlePicker';
 import { CatalogSectionsForm } from '../components/admin/CatalogSectionsForm';
 import { FeaturedTitleForm } from '../components/admin/FeaturedTitleForm';
 import { GenreSectionsForm } from '../components/admin/GenreSectionsForm';
@@ -26,10 +27,12 @@ function TitleEditor({ titles, onSaveTitle, onDownloadOriginal }: Pick<AdminProp
   const [selectedId, setSelectedId] = useState<string | null>(titles[0]?.id ?? null);
   const [notice, setNotice] = useState('');
   const selectedTitle = titles.find(({ id }) => id === selectedId);
+  const editor = useRef<HTMLDivElement>(null);
 
   function selectTitle(id: string | null) {
     setSelectedId(id);
     setNotice('');
+    editor.current?.focus();
   }
 
   async function saveTitle(entry: FeaturedEntry, uploads: TitleImageUploads) {
@@ -43,27 +46,10 @@ function TitleEditor({ titles, onSaveTitle, onDownloadOriginal }: Pick<AdminProp
     <section aria-labelledby="admin-titles" className={panelClass}>
       <h2 id="admin-titles" className="text-xl font-bold sm:text-2xl">Películas y series</h2>
       <p className="mt-1 text-sm text-muted">Gestiona las fichas del catálogo y elige cuáles aparecen en el carrusel de Inicio.</p>
-      <div className="mt-5 flex flex-wrap items-end gap-3">
-        <label className="min-w-0 grow text-sm font-semibold">
-          Ficha para editar
-          <select
-            className="mt-1 block w-full rounded-lg border border-muted/50 bg-canvas px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
-            value={selectedTitle?.id ?? ''}
-            onChange={(event) => selectTitle(event.currentTarget.value || null)}
-          >
-            <option value="">Nueva película o serie</option>
-            {titles.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="min-h-10 rounded-lg border border-highlight/50 px-3 text-sm font-bold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2"
-          onClick={() => selectTitle(null)}
-        >
-          Añadir película o serie
-        </button>
+      <AdminTitlePicker titles={titles} selectedId={selectedTitle?.id} onSelect={selectTitle} />
+      <div ref={editor} tabIndex={-1} role="region" aria-label="Editor de fichas" className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
+        <FeaturedTitleForm key={selectedTitle?.id ?? 'new'} entry={selectedTitle} onSave={saveTitle} onDownloadOriginal={onDownloadOriginal} />
       </div>
-      <FeaturedTitleForm key={selectedTitle?.id ?? 'new'} entry={selectedTitle} onSave={saveTitle} onDownloadOriginal={onDownloadOriginal} />
       <p role="status" className={notice ? 'mt-3 text-sm font-medium text-highlight' : 'sr-only'}>{notice}</p>
     </section>
   );
