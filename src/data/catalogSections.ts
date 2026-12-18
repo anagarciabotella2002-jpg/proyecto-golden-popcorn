@@ -8,10 +8,6 @@ export type CatalogSection = {
 export const maxSectionHeadingLength = 100;
 export const maxSectionDescriptionLength = 400;
 
-export const defaultCatalogSections: CatalogSection[] = [
-  { id: 'catalog', heading: 'Películas y series', description: '', titleIds: null },
-];
-
 export function isCatalogSection(value: unknown): value is CatalogSection {
   if (!value || typeof value !== 'object') return false;
 

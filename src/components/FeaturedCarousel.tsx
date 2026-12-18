@@ -23,15 +23,15 @@ export function FeaturedCarousel({ titles }: { titles: FeaturedEntry[] }) {
 
   return (
     <section
-      aria-label="Destacados de la portada"
+      aria-labelledby="featured-heading"
       aria-roledescription="carrusel"
-      className="overflow-hidden rounded-3xl border border-muted/20 bg-surface"
       onFocusCapture={(event) => setHasKeyboardFocus(event.target.matches(':focus-visible'))}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setHasKeyboardFocus(false);
       }}
     >
-      <div role="group" aria-roledescription="diapositiva" aria-label={`${visibleIndex + 1} de ${titles.length}`}>
+      <h1 id="featured-heading" className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">Películas y series destacadas</h1>
+      <div role="group" aria-roledescription="diapositiva" aria-label={`${visibleIndex + 1} de ${titles.length}`} className="overflow-hidden rounded-3xl border border-muted/20 bg-surface">
         <FeaturedTitle key={activeTitle.id} entry={activeTitle} onSynopsisToggle={setIsSynopsisOpen} />
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { defaultCatalogSections, isCatalogSection, type CatalogSection } from './catalogSections';
+import { isCatalogSection, type CatalogSection } from './catalogSections';
 import { featuredTitles, getFeaturedBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
 import { defaultGenreSections, isGenreSection, type GenreSection } from './genreSections';
 import { isTitleImageData } from './titleImages';
@@ -60,13 +60,16 @@ export function loadSiteSettings(): SiteSettings {
       if (Array.isArray(titles) && titles.length > 0 && titles.every(isFeaturedEntry)
         && new Set(titles.map(({ id }) => id)).size === titles.length
         && (icon === null || isSiteIcon(icon))) {
-        const validSections = Array.isArray(catalogSections) && catalogSections.length > 0
+        const validSections = Array.isArray(catalogSections)
           && catalogSections.every(isCatalogSection)
           && new Set(catalogSections.map(({ id }) => id)).size === catalogSections.length;
+        // Retira solo la antigua sección general si no se había personalizado.
+        const sections = validSections ? (catalogSections as CatalogSection[]).filter(({ id, heading, description, titleIds }) =>
+          id !== 'catalog' || heading !== 'Películas y series' || description !== '' || titleIds !== null) : [];
         const validGenreSections = Array.isArray(genreSections) && genreSections.every(isGenreSection)
           && new Set(genreSections.map(({ id }) => id)).size === genreSections.length;
         return {
-          titles, icon, catalogSections: validSections ? catalogSections : defaultCatalogSections,
+          titles, icon, catalogSections: sections,
           genreSections: validGenreSections ? genreSections : defaultGenreSections,
         };
       }
@@ -75,7 +78,7 @@ export function loadSiteSettings(): SiteSettings {
     // Los datos iniciales siguen disponibles si el almacenamiento no lo está.
   }
 
-  return { titles: featuredTitles, icon: null, catalogSections: defaultCatalogSections, genreSections: defaultGenreSections };
+  return { titles: featuredTitles, icon: null, catalogSections: [], genreSections: defaultGenreSections };
 }
 
 export function saveSiteSettings(settings: SiteSettings) {

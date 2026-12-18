@@ -1,5 +1,5 @@
 import type { CatalogSection } from '../data/catalogSections';
-import { titleKinds, type CatalogTitle } from '../data/featuredTitles';
+import type { CatalogTitle } from '../data/featuredTitles';
 import { getGenreEntries, type GenreSection } from '../data/genreSections';
 import { TitleCard } from './TitleCard';
 
@@ -8,10 +8,14 @@ type CatalogGalleryProps = {
   titles: CatalogTitle[];
 };
 
-function TitleGrid({ entries }: { entries: CatalogTitle[] }) {
+function TitleGrid({ entries, horizontal = false }: { entries: CatalogTitle[]; horizontal?: boolean }) {
+  const layout = horizontal
+    ? '-mx-2 mt-2 grid auto-cols-[clamp(7.5rem,42%,11rem)] snap-x snap-proximity grid-flow-col gap-4 overflow-x-auto scroll-px-2 px-2 pt-2 pb-3 sm:auto-cols-[clamp(9rem,20%,11rem)]'
+    : 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 min-[460px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
+
   return (
-    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 min-[460px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {entries.map((entry) => <li key={entry.id}><TitleCard entry={entry} /></li>)}
+    <ul className={layout}>
+      {entries.map((entry) => <li key={entry.id} className={horizontal ? 'min-w-0 snap-start' : undefined}><TitleCard entry={entry} /></li>)}
     </ul>
   );
 }
@@ -31,16 +35,7 @@ export function GenreGallery({ sections, titles }: { sections: GenreSection[]; t
       {populated.map(({ id, heading, entries }) => (
         <section key={id} aria-labelledby={`genero-${id}`} className="border-t border-muted/20 pt-5 sm:pt-6">
           <h2 id={`genero-${id}`} className="scroll-mt-24 text-xl font-bold tracking-tight wrap-anywhere sm:text-2xl">{heading}</h2>
-          {titleKinds.map((kind) => {
-            const group = entries.filter((entry) => entry.kind === kind);
-            if (!group.length) return null;
-            return (
-              <div key={kind} className="mt-4">
-                <h3 className="text-sm font-semibold text-muted">{kind === 'Película' ? 'Películas' : 'Series'}</h3>
-                <TitleGrid entries={group} />
-              </div>
-            );
-          })}
+          <TitleGrid entries={entries} horizontal />
         </section>
       ))}
     </div>
@@ -48,6 +43,8 @@ export function GenreGallery({ sections, titles }: { sections: GenreSection[]; t
 }
 
 export function CatalogGallery({ sections, titles }: CatalogGalleryProps) {
+  if (!sections.length) return null;
+
   return (
     <div className="mt-8 space-y-8 sm:mt-10 sm:space-y-10">
       {sections.map(({ id, heading, description, titleIds }) => {

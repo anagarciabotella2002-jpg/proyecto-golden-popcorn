@@ -1,6 +1,6 @@
 # Golden Popcorn
 
-Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. La página de inicio incluye un carrusel de destacados, un buscador y secciones por género que separan las películas de las series. Pulsa una tarjeta del catálogo o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
+Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás el carrusel **Películas y series destacadas**, un buscador y una fila horizontal de películas y series por género. Pulsa una tarjeta del catálogo o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
 
 ## Desarrollo local
 
@@ -55,7 +55,7 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 - **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
 - **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.
 - **Secciones por género:** elige **Nueva sección** y escribe un encabezado y un género. La inclusión automática agrupa fichas actuales y futuras que coincidan con ese género (por ejemplo, «Suspense» también encaja en «Thriller»). Puedes sumar otras fichas a mano o desactivar la inclusión automática para mostrar solo las que marques. Los bloques vacíos no aparecen en Inicio.
-- **Secciones del catálogo:** edita la sección inicial o elige **Nueva sección** para crear un grupo como «Estrenos destacados». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
+- **Secciones del catálogo:** si quieres un bloque adicional, elige **Nueva sección** para crear un grupo como «Estrenos recientes». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
 - **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
 
 Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.

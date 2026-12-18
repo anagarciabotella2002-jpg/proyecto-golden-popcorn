@@ -32,9 +32,9 @@ export function FeaturedTitle({ entry, onSynopsisToggle }: FeaturedTitleProps) {
               <span aria-hidden="true" className="h-px w-5 bg-highlight" />
               En portada
             </p>
-            <h1 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
+            <h2 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
               {entry.title}
-            </h1>
+            </h2>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-muted">
               <span>{entry.kind}</span>
               <span aria-hidden="true">·</span>

@@ -22,7 +22,7 @@ export function CatalogSectionsForm({ sections, titles, onSave }: CatalogSection
     setError('');
   }
 
-  function saveSections(nextSections: CatalogSection[], nextSelectedId: string, message: string) {
+  function saveSections(nextSections: CatalogSection[], nextSelectedId: string | null, message: string) {
     setNotice('');
     setError('');
     try {
@@ -60,9 +60,9 @@ export function CatalogSectionsForm({ sections, titles, onSave }: CatalogSection
   }
 
   function removeSection() {
-    if (!selectedSection || sections.length < 2) return;
+    if (!selectedSection) return;
     const nextSections = sections.filter(({ id }) => id !== selectedSection.id);
-    saveSections(nextSections, nextSections[0].id, 'Sección eliminada.');
+    saveSections(nextSections, nextSections[0]?.id ?? null, 'Sección eliminada.');
   }
 
   return (
@@ -104,7 +104,7 @@ export function CatalogSectionsForm({ sections, titles, onSave }: CatalogSection
           <button type="submit" className="min-h-11 rounded-lg bg-action px-4 py-2 text-sm font-bold hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight">
             {selectedSection ? 'Guardar sección' : 'Añadir sección'}
           </button>
-          {selectedSection && sections.length > 1 && (
+          {selectedSection && (
             <button type="button" onClick={removeSection} className="rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
               Eliminar sección
             </button>
