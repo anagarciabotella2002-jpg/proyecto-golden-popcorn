@@ -6,7 +6,17 @@ export const adminPages = [
 
 export type AdminPage = (typeof adminPages)[number];
 
+const editTitleParam = 'editar';
+
 export function getAdminPage(pathname: string) {
   const path = pathname.replace(/\/$/, '');
   return adminPages.find((page) => page.path === path);
+}
+
+export function getAdminTitleEditPath(id: string) {
+  return `${adminPages[0].path}?${editTitleParam}=${encodeURIComponent(id)}`;
+}
+
+export function getAdminTitleEditId(search: string) {
+  return new URLSearchParams(search).get(editTitleParam) || undefined;
 }

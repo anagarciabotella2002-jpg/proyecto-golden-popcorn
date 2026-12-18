@@ -17,7 +17,7 @@ function getCastInitials(name: string) {
   return parts.map((word) => word.match(/\p{L}/u)?.[0] ?? '').join('').toLocaleUpperCase('es');
 }
 
-export function TitleDetails({ entry }: { entry?: CatalogTitle }) {
+export function TitleDetails({ entry, editHref }: { entry?: CatalogTitle; editHref?: string }) {
   const poster = entry?.posterUrl;
   const teaser = entry?.teaser?.trim();
   const showTeaser = teaser && teaser !== entry?.synopsis.trim();
@@ -36,10 +36,17 @@ export function TitleDetails({ entry }: { entry?: CatalogTitle }) {
           <header className="rounded-3xl border border-highlight/20">
             <div className={`grid gap-7 px-5 py-7 sm:px-9 sm:py-10 lg:px-14 lg:py-12 ${poster ? 'md:grid-cols-[minmax(9rem,14rem)_minmax(0,1fr)] md:items-center md:gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14' : 'sm:min-h-72 sm:content-center'}`}>
               <div className={`min-w-0 wrap-anywhere ${poster ? 'md:col-start-2 md:row-start-1' : ''}`}>
-                <p className="flex items-center gap-3 text-[0.6875rem] font-bold tracking-[0.24em] text-highlight uppercase">
-                  <span aria-hidden="true" className="h-px w-8 shrink-0 bg-highlight/70" />
-                  Ficha del título
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="flex items-center gap-3 text-[0.6875rem] font-bold tracking-[0.24em] text-highlight uppercase">
+                    <span aria-hidden="true" className="h-px w-8 shrink-0 bg-highlight/70" />
+                    Ficha del título
+                  </p>
+                  {editHref && (
+                    <a href={editHref} className="inline-flex min-h-11 items-center rounded-full border border-highlight/35 bg-surface/40 px-4 text-sm font-semibold text-highlight hover:border-highlight/65 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
+                      Editar ficha
+                    </a>
+                  )}
+                </div>
                 <h1 id="title-heading" className="mt-4 font-serif text-[clamp(2.375rem,5.6vw,5rem)] leading-[1.05] font-bold tracking-tight">
                   {entry.title}
                 </h1>

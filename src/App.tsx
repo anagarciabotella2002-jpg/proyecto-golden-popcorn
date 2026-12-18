@@ -4,7 +4,7 @@ import { CatalogAdminGate, isCatalogAdmin } from './components/admin/CatalogAdmi
 import { CatalogGallery, GenreGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
-import { getAdminPage } from './data/adminPages';
+import { getAdminPage, getAdminTitleEditId, getAdminTitleEditPath } from './data/adminPages';
 import { getCatalogPage } from './data/catalogPages';
 import { isTitleFeatured } from './data/featuredTitles';
 import { sampleTitles } from './data/sampleTitles';
@@ -21,12 +21,13 @@ const Account = lazy(() => import('./pages/Account').then(({ Account }) => ({ de
 
 export function App() {
   const [settings, setSettings] = useState(loadSiteSettings);
-  const { pathname } = window.location;
+  const { pathname, search } = window.location;
   const adminPage = getAdminPage(pathname);
   const activeCatalogPage = getCatalogPage(pathname);
   const category = activeCatalogPage?.kind ? activeCatalogPage : undefined;
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const session = useSession();
+  const canAdministerCatalog = isCatalogAdmin(session);
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }), !adminPage && !isAccount);
   const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage;
@@ -36,6 +37,8 @@ export function App() {
   const categoryLabel = category?.label.toLowerCase();
   const titleId = getTitleId(pathname);
   const activeTitle = titles.find(({ id }) => id === titleId);
+  const editHref = canAdministerCatalog && activeTitle && catalog.titles.some(({ id }) => id === activeTitle.id)
+    ? getAdminTitleEditPath(activeTitle.id) : undefined;
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
     : isAccount ? 'Mi cuenta | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn`
@@ -73,7 +76,7 @@ export function App() {
   );
 
   const featuredTitles = catalog.titles.filter((entry) => (!category || entry.kind === category.kind) && isTitleFeatured(entry));
-  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} /> : (
+  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
       {categoryTitles.length > 0 ? (
         <>
@@ -87,14 +90,14 @@ export function App() {
 
   return (
     <>
-      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={isCatalogAdmin(session)} isAccount={isAccount} />
+      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={canAdministerCatalog} isAccount={isAccount} />
       {isAccount ? (
         <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
           <Account session={session} />
         </Suspense>
       ) : adminPage ? (
         <CatalogAdminGate session={session}>
-          {catalogStatus || <Admin page={adminPage} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
+          {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
         </CatalogAdminGate>
       ) : catalogPage}
     </>

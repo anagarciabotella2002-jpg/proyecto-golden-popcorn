@@ -58,6 +58,8 @@ Para habilitar el envío en tu proyecto de Supabase:
 
 Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).
 
+Desde la página de una película o serie, pulsa **Editar ficha** para abrir el formulario de esa ficha en Admin. El enlace solo aparece con una cuenta administradora.
+
 - **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** antes de guardar para incluirla en Inicio y en la página de su tipo. El mensaje de guardado confirma si quedó destacada. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
