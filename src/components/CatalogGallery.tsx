@@ -1,6 +1,7 @@
 import type { CatalogSection } from '../data/catalogSections';
 import type { CatalogTitle } from '../data/featuredTitles';
 import { getGenreEntries, type GenreSection } from '../data/genreSections';
+import { HorizontalTitleList } from './HorizontalTitleList';
 import { TitleCard } from './TitleCard';
 
 type CatalogGalleryProps = {
@@ -8,15 +9,11 @@ type CatalogGalleryProps = {
   titles: CatalogTitle[];
 };
 
-function TitleGrid({ entries, horizontal = false }: { entries: CatalogTitle[]; horizontal?: boolean }) {
-  const layout = horizontal
-    ? '-mx-2 mt-2 grid auto-cols-[clamp(7.5rem,42%,11rem)] snap-x snap-proximity grid-flow-col gap-4 overflow-x-auto scroll-px-2 px-2 pt-2 pb-3 sm:auto-cols-[clamp(9rem,20%,11rem)]'
-    : 'mt-4 grid grid-cols-2 gap-x-4 gap-y-6 min-[460px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
-
+function TitleRow({ entries, labelledBy }: { entries: CatalogTitle[]; labelledBy: string }) {
   return (
-    <ul className={layout}>
-      {entries.map((entry) => <li key={entry.id} className={horizontal ? 'min-w-0 snap-start' : undefined}><TitleCard entry={entry} /></li>)}
-    </ul>
+    <HorizontalTitleList labelledBy={labelledBy} className="-mx-2 mt-2 grid auto-cols-[clamp(7.5rem,42%,11rem)] grid-flow-col gap-4 px-2 py-2 sm:auto-cols-[clamp(9rem,20%,11rem)]">
+      {entries.map((entry) => <li key={entry.id} className="min-w-0"><TitleCard entry={entry} /></li>)}
+    </HorizontalTitleList>
   );
 }
 
@@ -35,7 +32,7 @@ export function GenreGallery({ sections, titles, remainingHeading }: { sections:
       {populated.map(({ id, heading, entries }) => (
         <section key={id} aria-labelledby={`genero-${id}`} className="border-t border-muted/20 pt-5 sm:pt-6">
           <h2 id={`genero-${id}`} className="text-xl font-bold tracking-tight wrap-anywhere sm:text-2xl">{heading}</h2>
-          <TitleGrid entries={entries} horizontal />
+          <TitleRow entries={entries} labelledBy={`genero-${id}`} />
         </section>
       ))}
     </div>
@@ -56,7 +53,7 @@ export function CatalogGallery({ sections, titles }: CatalogGalleryProps) {
           <section key={id} aria-labelledby={`catalog-heading-${id}`}>
             <h2 id={`catalog-heading-${id}`} className="text-xl font-bold tracking-tight wrap-anywhere sm:text-2xl">{heading}</h2>
             {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted whitespace-pre-line wrap-anywhere sm:text-base">{description}</p>}
-            <TitleGrid entries={entries} />
+            <TitleRow entries={entries} labelledBy={`catalog-heading-${id}`} />
           </section>
         );
       })}

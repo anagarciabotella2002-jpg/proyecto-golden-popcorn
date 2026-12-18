@@ -1,6 +1,6 @@
 # Golden Popcorn
 
-Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás un buscador, un carrusel de destacados y, debajo del carrusel, una fila de películas y series por género. El botón **Ver sinopsis** del carrusel abre la descripción breve. Pulsa una tarjeta del catálogo o un resultado del buscador para consultar la ficha y su sinopsis completa.
+Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás un buscador, un carrusel que muestra un destacado a la vez y, debajo, una fila de películas y series por género. Las filas del catálogo se desplazan a mano, sin barra visible: puedes arrastrar con el ratón, deslizar con el dedo o usar las flechas del teclado al enfocar una fila. El botón **Ver sinopsis** de un destacado abre la descripción breve. Pulsa una tarjeta del catálogo o un resultado del buscador para consultar la ficha y su sinopsis completa.
 
 Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados, filas por género y resultados de búsqueda. Las fichas que no encajan en una fila aparecen al final, en **Más películas** o **Más series**.
 
@@ -41,18 +41,25 @@ Aplica la [migración de selección de destacados](supabase/migrations/202612170
 
 Ejecuta la [migración de secciones por género](supabase/migrations/20261218000000_create_genre_sections.sql) y después la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql). La primera crea Comedia, Thriller, Ciencia ficción, Drama, Animación y Terror. La segunda añade hasta seis películas y seis series sin reemplazar fichas con el mismo título y tipo. Las fichas nuevas tienen sinopsis y una tarjeta tipográfica hasta que se les suba una portada.
 
-Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000_allow_empty_genre_sections.sql) para poder guardar una sección manual vacía y asignarle películas o series más adelante. Si ya ejecutaste las migraciones anteriores, solo necesitas ejecutar este último archivo.
+Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000_allow_empty_genre_sections.sql) para poder guardar una sección manual vacía y asignarle películas o series más adelante.
+
+Ejecuta la [migración de datos de ficha](supabase/migrations/20261218030000_add_title_metadata.sql) para habilitar dirección, año de estreno y puntuación de Letterboxd en películas y series. Los campos nuevos quedan vacíos hasta que se edite cada ficha.
+
+Aplica la [migración de eliminación de fichas](supabase/migrations/20261218040000_allow_admin_title_deletion.sql) desde el **SQL Editor** para habilitar el botón **Eliminar** solo para cuentas administradoras.
 
 ## Cuentas y correo de Supabase Auth
 
 - **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Las cuentas administradoras se autorizan desde Supabase con el permiso `catalog_admin`, como se indica arriba.
-- **Cambio de contraseña:** se hace desde **Mi cuenta** con la contraseña actual. Si la olvidaste, selecciona **¿Olvidaste tu contraseña?**, introduce el código que recibas y elige una nueva.
+- **Recuperación de contraseña:** selecciona **¿Olvidaste tu contraseña?** al iniciar sesión, o **Recuperar contraseña por correo** en **Mi cuenta**. El formulario para elegir una contraseña nueva aparece después de verificar el código recibido.
 
-Para habilitar el envío en tu proyecto de Supabase:
+### Probar el correo sin configurar SMTP
+
+Usa una dirección del equipo del proyecto en Supabase. Su servicio integrado puede enviarle el enlace de registro y el código de recuperación.
 
 1. En **Authentication → URL Configuration**, añade `http://localhost:5173/cuenta` a **Redirect URLs**. Para un sitio publicado, configura **Site URL** con su URL HTTPS y añade también su dirección `/cuenta` a **Redirect URLs**.
 2. Deja activa la confirmación por correo para el registro. En **Authentication → Email Templates**, abre **Reset password** y pega el contenido de [`supabase/templates/recovery.html`](supabase/templates/recovery.html). La plantilla usa `{{ .Token }}` para enviar el código que espera el formulario.
-3. Configura **Custom SMTP** para que reciban correos las personas ajenas al equipo de Supabase. El servicio de correo predeterminado de Supabase solo envía a direcciones autorizadas del equipo.
+
+Si más adelante abres el registro al público, configura **Custom SMTP** en Supabase para que también puedan recibir correos las personas ajenas al equipo. La aplicación seguirá usando Supabase Auth de la misma manera.
 
 ## Panel de administración
 
@@ -60,15 +67,17 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 
 Desde la página de una película o serie, pulsa **Editar ficha** para abrir el formulario de esa ficha en Admin. El enlace solo aparece con una cuenta administradora.
 
-- **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** antes de guardar para incluirla en Inicio y en la página de su tipo. El mensaje de guardado confirma si quedó destacada. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Datos de la ficha**: introduce director/a, año de estreno y puntuación de Letterboxd (de 0,5 a 5). Se introducen a mano y se muestran en la tarjeta de detalles. Si dejas un campo vacío, no aparece en la ficha pública.
+- **Películas y series** (`/admin`): el listado muestra la portada, el título y el tipo de cada ficha. Busca por título o dirección y combina la búsqueda con el filtro de género. Pulsa **Editar** para abrir una ficha existente, **Nueva película o serie** para abrir un formulario vacío o **Eliminar** y confirma el título para retirarlo del catálogo.
+- **Destacados e imágenes**: marca **Destacar en el carrusel** para incluir la ficha en Inicio y en la página de su tipo. Puedes subir una **Imagen del carrusel** o reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
 
-Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
+Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, gestionar las fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen o eliminas una ficha, sus archivos de imagen no se borran automáticamente del almacenamiento.
 
 ### Recuperar una imagen para revisarla
 
-Cada subida nueva guarda dos archivos: la versión optimizada que muestra la web y el original sin comprimir. En **Admin → Películas y series**, selecciona la ficha y pulsa **Descargar imagen original del carrusel** o **Descargar portada original**. Para revisarlo desde este proyecto, guarda o mueve el archivo descargado a `imagenes-revision/` en la raíz y comparte su nombre. Esa carpeta queda fuera de Git.
+Cada subida nueva guarda dos archivos: la versión optimizada que muestra la web y el original sin comprimir. En **Admin → Películas y series**, pulsa **Editar** en la ficha y luego **Descargar imagen original del carrusel** o **Descargar portada original**. Para revisarlo desde este proyecto, guarda o mueve el archivo descargado a `imagenes-revision/` en la raíz y comparte su nombre. Esa carpeta queda fuera de Git.
 
 Las imágenes subidas antes de activar los originales solo tienen la versión optimizada. Si conservas su archivo original, vuelve a subirlo para guardar ambas versiones.
 

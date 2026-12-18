@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FeaturedEntry } from './featuredTitles';
 import { catalogConfigError, supabase } from './supabase';
-import { downloadCatalogOriginal, listCatalogTitles, saveCatalogTitle } from './supabaseCatalog';
+import { downloadCatalogOriginal, listCatalogTitles, removeCatalogTitle, saveCatalogTitle } from './supabaseCatalog';
 import type { TitleImageUploads } from './titleImages';
 
 const client = supabase;
@@ -81,6 +81,20 @@ export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: Fea
     }
   }
 
+  async function remove(id: string) {
+    const withoutTitle = (titles: FeaturedEntry[]) => titles.filter((title) => title.id !== id);
+    if (supabase) {
+      await removeCatalogTitle(supabase, id);
+      setRemoteTitles(withoutTitle);
+    } else {
+      try {
+        saveLocal(withoutTitle(localTitles));
+      } catch {
+        throw new Error('No se pudo eliminar la ficha. Comprueba que el navegador permita guardar datos.');
+      }
+    }
+  }
+
   const isDemo = !supabase && !catalogConfigError;
-  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save, downloadOriginal };
+  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save, remove, downloadOriginal };
 }

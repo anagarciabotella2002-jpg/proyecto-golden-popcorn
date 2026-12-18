@@ -2,6 +2,7 @@ import { isCatalogSection, type CatalogSection } from './catalogSections';
 import { featuredTitles, getFeaturedBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
 import { defaultGenreSections, isGenreSection, type GenreSection } from './genreSections';
 import { isTitleImageData } from './titleImages';
+import { isDirector, isLetterboxdRating, isReleaseYear } from './titleMetadata';
 
 export type SiteSettings = {
   titles: FeaturedEntry[];
@@ -45,6 +46,9 @@ function isFeaturedEntry(value: unknown): value is FeaturedEntry {
     && typeof entry.genre === 'string' && entry.genre.trim().length > 0
     && typeof entry.teaser === 'string' && entry.teaser.trim().length > 0
     && typeof entry.synopsis === 'string' && entry.synopsis.trim().length > 0
+    && (entry.director == null || isDirector(entry.director))
+    && (entry.releaseYear == null || isReleaseYear(entry.releaseYear))
+    && (entry.letterboxdRating == null || isLetterboxdRating(entry.letterboxdRating))
     && (entry.featured === undefined || typeof entry.featured === 'boolean')
     && isOptionalDetailList(entry.castMembers) && isOptionalDetailList(entry.watchPlatforms)
     && (entry.imageUrl == null || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
@@ -57,7 +61,7 @@ export function loadSiteSettings(): SiteSettings {
     const saved = window.localStorage.getItem(siteSettingsKey);
     if (saved) {
       const { titles, icon, catalogSections, genreSections } = JSON.parse(saved);
-      if (Array.isArray(titles) && titles.length > 0 && titles.every(isFeaturedEntry)
+      if (Array.isArray(titles) && titles.every(isFeaturedEntry)
         && new Set(titles.map(({ id }) => id)).size === titles.length
         && (icon === null || isSiteIcon(icon))) {
         const validSections = Array.isArray(catalogSections)

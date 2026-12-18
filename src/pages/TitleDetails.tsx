@@ -2,6 +2,52 @@ import type { ReactNode } from 'react';
 import { TitleWatchPlatforms } from '../components/TitleWatchPlatforms';
 import type { CatalogTitle } from '../data/featuredTitles';
 
+const ratingFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+const starPath = 'M12 2.8l2.78 5.64 6.22.9-4.5 4.39 1.06 6.2L12 17l-5.56 2.93 1.06-6.2L3 9.34l6.22-.9L12 2.8Z';
+
+function LetterboxdRating({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span aria-hidden="true" className="inline-flex items-center gap-0.5 text-highlight">
+        {Array.from({ length: 5 }, (_, index) => {
+          const fill = Math.round(Math.max(0, Math.min(1, rating - index)) * 100);
+
+          return (
+            <svg key={index} viewBox="2 2 20 20" className="size-4 shrink-0 sm:size-[1.125rem]">
+              <path d={starPath} className="fill-highlight/10 stroke-highlight/60" strokeWidth="1.25" strokeLinejoin="round" />
+              {fill > 0 && (
+                <path d={starPath} fill="currentColor" style={fill < 100 ? { clipPath: `inset(0 ${100 - fill}% 0 0)` } : undefined} />
+              )}
+            </svg>
+          );
+        })}
+      </span>
+      <span className="whitespace-nowrap tabular-nums">{ratingFormat.format(rating)} / 5</span>
+    </span>
+  );
+}
+
+function TitleMetadata({ director, releaseYear, letterboxdRating }: Pick<CatalogTitle, 'director' | 'releaseYear' | 'letterboxdRating'>) {
+  const facts = [
+    { label: 'Dirección', value: director },
+    { label: 'Año de estreno', value: releaseYear },
+    { label: 'Letterboxd', value: letterboxdRating == null ? null : <LetterboxdRating rating={letterboxdRating} /> },
+  ].filter(({ value }) => value != null && value !== '');
+
+  if (!facts.length) return null;
+
+  return (
+    <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-3 border-l border-highlight/35 pl-4 text-sm sm:text-base">
+      {facts.map(({ label, value }) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-xs font-semibold tracking-wide text-muted">{label}</dt>
+          <dd className="mt-1 font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function TitleDetailSection({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mx-1 mt-8 border-t border-dashed border-muted/30 pt-6 sm:mx-9 sm:mt-10 sm:pt-8 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-8 lg:mx-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
@@ -54,6 +100,7 @@ export function TitleDetails({ entry, editHref }: { entry?: CatalogTitle; editHr
                   <li className="rounded-full border border-highlight/45 bg-canvas/60 px-3 py-1 font-semibold text-highlight">{entry.kind}</li>
                   <li className="min-w-0 rounded-full border border-muted/30 bg-canvas/60 px-3 py-1 text-muted">{entry.genre}</li>
                 </ul>
+                <TitleMetadata director={entry.director} releaseYear={entry.releaseYear} letterboxdRating={entry.letterboxdRating} />
                 {showTeaser && <p className="mt-5 max-w-xl leading-relaxed whitespace-pre-line text-foreground/90 sm:text-lg">{teaser}</p>}
                 {!!entry.watchPlatforms?.length && <TitleWatchPlatforms platforms={entry.watchPlatforms} />}
               </div>
