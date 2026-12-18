@@ -108,7 +108,8 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
       setError('Completa el título, el tipo, el género, la descripción y la sinopsis.');
       return;
     }
-    if (!posterFile && !poster && !backdropFile && (!backdrop || removeBackdrop)) {
+    const hasImage = posterFile || poster || backdropFile || (backdrop && !removeBackdrop);
+    if (!hasImage && (!entry || featured || backdrop)) {
       setError('Añade una portada vertical o conserva una imagen para el carrusel.');
       return;
     }
@@ -173,7 +174,8 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
         </label>
         <label className="text-sm font-semibold">
           Género
-          <input required name="genre" maxLength={80} defaultValue={entry?.genre} className={fieldClass} />
+          <input required name="genre" maxLength={80} defaultValue={entry?.genre} className={fieldClass} aria-describedby="admin-genre-help" />
+          <span id="admin-genre-help" className="mt-1 block text-xs font-normal text-muted">Si hay varios géneros, sepáralos con comas, por ejemplo: Ciencia ficción, Drama.</span>
         </label>
       </div>
       <label className="text-sm font-semibold">

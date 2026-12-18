@@ -1,21 +1,25 @@
 import { useState } from 'react';
 import { CatalogSectionsForm } from '../components/admin/CatalogSectionsForm';
 import { FeaturedTitleForm } from '../components/admin/FeaturedTitleForm';
+import { GenreSectionsForm } from '../components/admin/GenreSectionsForm';
 import { SiteIconForm } from '../components/admin/SiteIconForm';
-import type { FeaturedEntry } from '../data/featuredTitles';
+import type { CatalogTitle, FeaturedEntry } from '../data/featuredTitles';
 import type { SiteSettings } from '../data/siteSettings';
 import type { TitleImageUploads } from '../data/titleImages';
+import type { useGenreSections } from '../data/useGenreSections';
 
 type AdminProps = {
   settings: SiteSettings;
   titles: FeaturedEntry[];
+  genreTitles: CatalogTitle[];
+  genres: ReturnType<typeof useGenreSections>;
   isDemo: boolean;
   onSave: (changes: Partial<SiteSettings>) => void;
   onSaveTitle: (entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) => Promise<void>;
   onDownloadOriginal?: (path: string) => Promise<Blob>;
 };
 
-export function Admin({ settings, titles, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
+export function Admin({ settings, titles, genreTitles, genres, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
   const [selectedId, setSelectedId] = useState<string | null>(titles[0]?.id ?? null);
   const [notice, setNotice] = useState('');
   const selectedTitle = titles.find(({ id }) => id === selectedId);
@@ -41,7 +45,7 @@ export function Admin({ settings, titles, isDemo, onSave, onSaveTitle, onDownloa
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
         {isDemo
           ? 'Modo de demostración: los cambios solo se guardan en este navegador.'
-          : 'Las fichas y sus imágenes se guardan en Supabase. Las secciones y el icono guardan sus cambios en este navegador.'}
+          : 'Las fichas, sus imágenes y las secciones por género se guardan en Supabase. Las otras secciones y el icono se guardan en este navegador.'}
       </p>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -73,6 +77,16 @@ export function Admin({ settings, titles, isDemo, onSave, onSaveTitle, onDownloa
         </section>
 
         <div className="grid min-w-0 items-start gap-6">
+          <section aria-labelledby="admin-genres" className="min-w-0 rounded-2xl border border-muted/20 bg-surface p-4 sm:p-6">
+            <h2 id="admin-genres" className="text-xl font-bold sm:text-2xl">Secciones por género</h2>
+            <p className="mt-1 text-sm text-muted">Crea los bloques por género de Inicio y elige qué películas y series incluye cada uno.</p>
+            {genres.isLoading ? <p role="status" className="mt-3 text-sm text-muted">Cargando secciones por género…</p> : genres.error ? (
+              <>
+                <p role="alert" className="mt-3 text-sm text-highlight">{genres.error}</p>
+                <button type="button" onClick={genres.retry} className="mt-3 rounded-lg border border-highlight/50 px-3 py-2 text-sm font-bold text-highlight">Reintentar</button>
+              </>
+            ) : <GenreSectionsForm sections={genres.sections} titles={genreTitles} onSave={genres.save} onRemove={genres.remove} />}
+          </section>
           <CatalogSectionsForm sections={settings.catalogSections} titles={titles} onSave={(catalogSections) => onSave({ catalogSections })} />
           <SiteIconForm icon={settings.icon} onSave={(icon) => onSave({ icon })} />
         </div>

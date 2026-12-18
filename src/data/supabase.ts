@@ -26,6 +26,15 @@ export type CatalogTitleRow = TitleFields & {
   created_at: string;
 };
 
+type GenreSectionFields = {
+  heading: string;
+  genre: string;
+  auto_include: boolean;
+  title_ids: string[];
+};
+
+export type GenreSectionRow = GenreSectionFields & { id: string; created_at: string };
+
 type Database = {
   public: {
     Tables: {
@@ -33,6 +42,12 @@ type Database = {
         Row: CatalogTitleRow;
         Insert: CatalogTitleInsert;
         Update: Partial<Omit<CatalogTitleInsert, 'id'>>;
+        Relationships: [];
+      };
+      catalog_genre_sections: {
+        Row: GenreSectionRow;
+        Insert: GenreSectionFields & { id: string };
+        Update: Partial<GenreSectionFields>;
         Relationships: [];
       };
     };

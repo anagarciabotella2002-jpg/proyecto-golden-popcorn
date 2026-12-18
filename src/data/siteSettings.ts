@@ -1,10 +1,12 @@
 import { defaultCatalogSections, isCatalogSection, type CatalogSection } from './catalogSections';
 import { featuredTitles, getFeaturedBackdrop, titleKinds, type FeaturedEntry } from './featuredTitles';
+import { defaultGenreSections, isGenreSection, type GenreSection } from './genreSections';
 import { isTitleImageData } from './titleImages';
 
 export type SiteSettings = {
   titles: FeaturedEntry[];
   catalogSections: CatalogSection[];
+  genreSections: GenreSection[];
   icon: string | null;
 };
 
@@ -54,21 +56,26 @@ export function loadSiteSettings(): SiteSettings {
   try {
     const saved = window.localStorage.getItem(siteSettingsKey);
     if (saved) {
-      const { titles, icon, catalogSections } = JSON.parse(saved);
+      const { titles, icon, catalogSections, genreSections } = JSON.parse(saved);
       if (Array.isArray(titles) && titles.length > 0 && titles.every(isFeaturedEntry)
         && new Set(titles.map(({ id }) => id)).size === titles.length
         && (icon === null || isSiteIcon(icon))) {
         const validSections = Array.isArray(catalogSections) && catalogSections.length > 0
           && catalogSections.every(isCatalogSection)
           && new Set(catalogSections.map(({ id }) => id)).size === catalogSections.length;
-        return { titles, icon, catalogSections: validSections ? catalogSections : defaultCatalogSections };
+        const validGenreSections = Array.isArray(genreSections) && genreSections.every(isGenreSection)
+          && new Set(genreSections.map(({ id }) => id)).size === genreSections.length;
+        return {
+          titles, icon, catalogSections: validSections ? catalogSections : defaultCatalogSections,
+          genreSections: validGenreSections ? genreSections : defaultGenreSections,
+        };
       }
     }
   } catch {
     // Los datos iniciales siguen disponibles si el almacenamiento no lo está.
   }
 
-  return { titles: featuredTitles, icon: null, catalogSections: defaultCatalogSections };
+  return { titles: featuredTitles, icon: null, catalogSections: defaultCatalogSections, genreSections: defaultGenreSections };
 }
 
 export function saveSiteSettings(settings: SiteSettings) {

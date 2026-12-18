@@ -1,6 +1,6 @@
 # Golden Popcorn
 
-Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. La página de inicio incluye un carrusel de destacados, una galería de portadas y un buscador. Pulsa una portada de la galería o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
+Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. La página de inicio incluye un carrusel de destacados, un buscador y secciones por género que separan las películas de las series. Pulsa una tarjeta del catálogo o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
 
 ## Desarrollo local
 
@@ -27,13 +27,15 @@ Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para
 
 4. Inicia sesión con esa cuenta en `/cuenta`. El enlace **Admin** aparecerá en el encabezado. Añade un título y abre la portada en una ventana privada para comprobar que la ficha es pública. Si la sesión ya estaba abierta antes de conceder el permiso, cierra sesión y vuelve a entrar.
 
-El catálogo conectado empieza vacío. Las fichas de demostración y los títulos guardados antes en el navegador no se importan automáticamente. Si no defines ninguna variable, puedes seguir usando el modo de demostración local.
+La primera migración crea un catálogo vacío. Las fichas de demostración y los títulos guardados antes en el navegador no se importan automáticamente. Si no defines ninguna variable, puedes seguir usando el modo de demostración local.
 
 Ejecuta también la [migración de reparto y plataformas](supabase/migrations/20261216010000_add_cast_and_watch_platforms.sql) después de la inicial para habilitar estos dos campos. En el catálogo existente, la migración rellena los datos de *The Joker* si estaban vacíos.
 
 Aplica la [migración de imágenes originales](supabase/migrations/20261216020000_preserve_catalog_originals.sql) antes de subir nuevas portadas o fondos. Crea `catalog-originals`, el almacenamiento privado accesible desde Admin.
 
 Aplica la [migración de selección de destacados](supabase/migrations/20261217000000_select_featured_titles.sql) para elegir qué fichas aparecen en el carrusel. Conserva los títulos que ya estaban destacados.
+
+Por último, ejecuta la [migración de secciones por género](supabase/migrations/20261218000000_create_genre_sections.sql) y después la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql). La primera crea Comedia, Thriller, Ciencia ficción, Drama, Animación y Terror. La segunda añade hasta seis películas y seis series sin reemplazar fichas con el mismo título y tipo. Las fichas nuevas tienen sinopsis y una tarjeta tipográfica hasta que se les suba una portada.
 
 ## Cuentas y correo de Supabase Auth
 
@@ -52,10 +54,11 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 
 - **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
 - **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.
+- **Secciones por género:** elige **Nueva sección** y escribe un encabezado y un género. La inclusión automática agrupa fichas actuales y futuras que coincidan con ese género (por ejemplo, «Suspense» también encaja en «Thriller»). Puedes sumar otras fichas a mano o desactivar la inclusión automática para mostrar solo las que marques. Los bloques vacíos no aparecen en Inicio.
 - **Secciones del catálogo:** edita la sección inicial o elige **Nueva sección** para crear un grupo como «Estrenos destacados». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
 - **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
 
-Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede añadir o editar fichas y subir imágenes. Las fichas se guardan en PostgreSQL y las portadas y fondos en Supabase Storage. Las secciones y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
+Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
 
 ### Recuperar una imagen para revisarla
 

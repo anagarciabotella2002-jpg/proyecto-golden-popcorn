@@ -2,6 +2,14 @@ import type { CatalogTitle } from './featuredTitles';
 
 export const sampleTitles: CatalogTitle[] = [
   {
+    id: 'palm-springs', title: 'Palm Springs', kind: 'Película', genre: 'Comedia romántica',
+    synopsis: 'Dos invitados a una boda descubren que están atrapados en el mismo día y deben decidir qué hacer con un tiempo que nunca se agota.',
+  },
+  {
+    id: 'abbott-elementary', title: 'Abbott Elementary', kind: 'Serie', genre: 'Comedia',
+    synopsis: 'Un equipo de docentes de una escuela pública de Filadelfia busca formas de sacar adelante a sus alumnos con recursos limitados.',
+  },
+  {
     id: 'dark', title: 'Dark', kind: 'Serie', genre: 'Ciencia ficción y misterio',
     synopsis: 'La desaparición de un niño en el pueblo alemán de Winden saca a la luz secretos que conectan a cuatro familias a lo largo de varias generaciones.',
   },
