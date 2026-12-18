@@ -6,22 +6,22 @@ import { SiteIconForm } from '../components/admin/SiteIconForm';
 import type { CatalogTitle, FeaturedEntry } from '../data/featuredTitles';
 import type { SiteSettings } from '../data/siteSettings';
 import type { TitleImageUploads } from '../data/titleImages';
-import type { useGenreSections } from '../data/useGenreSections';
+import { useGenreSections } from '../data/useGenreSections';
 
 type AdminProps = {
   settings: SiteSettings;
   titles: FeaturedEntry[];
   genreTitles: CatalogTitle[];
-  genres: ReturnType<typeof useGenreSections>;
   isDemo: boolean;
   onSave: (changes: Partial<SiteSettings>) => void;
   onSaveTitle: (entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) => Promise<void>;
   onDownloadOriginal?: (path: string) => Promise<Blob>;
 };
 
-export function Admin({ settings, titles, genreTitles, genres, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
+export function Admin({ settings, titles, genreTitles, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
   const [selectedId, setSelectedId] = useState<string | null>(titles[0]?.id ?? null);
   const [notice, setNotice] = useState('');
+  const genres = useGenreSections(settings.genreSections, (genreSections) => onSave({ genreSections }));
   const selectedTitle = titles.find(({ id }) => id === selectedId);
 
   function selectTitle(id: string | null) {
@@ -79,7 +79,7 @@ export function Admin({ settings, titles, genreTitles, genres, isDemo, onSave, o
         <div className="grid min-w-0 items-start gap-6">
           <section aria-labelledby="admin-genres" className="min-w-0 rounded-2xl border border-muted/20 bg-surface p-4 sm:p-6">
             <h2 id="admin-genres" className="text-xl font-bold sm:text-2xl">Secciones por género</h2>
-            <p className="mt-1 text-sm text-muted">Crea los bloques por género de Inicio y elige qué películas y series incluye cada uno.</p>
+            <p className="mt-1 text-sm text-muted">Configura los bloques por género y elige qué películas y series incluye cada uno. Por ahora no se muestran en Inicio.</p>
             {genres.isLoading ? <p role="status" className="mt-3 text-sm text-muted">Cargando secciones por género…</p> : genres.error ? (
               <>
                 <p role="alert" className="mt-3 text-sm text-highlight">{genres.error}</p>

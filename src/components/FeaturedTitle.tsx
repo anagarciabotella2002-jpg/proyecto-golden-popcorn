@@ -32,9 +32,9 @@ export function FeaturedTitle({ entry, onSynopsisToggle }: FeaturedTitleProps) {
               <span aria-hidden="true" className="h-px w-5 bg-highlight" />
               En portada
             </p>
-            <h2 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
+            <h1 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
               {entry.title}
-            </h2>
+            </h1>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-muted">
               <span>{entry.kind}</span>
               <span aria-hidden="true">·</span>
@@ -53,7 +53,7 @@ export function FeaturedTitle({ entry, onSynopsisToggle }: FeaturedTitleProps) {
               </svg>
             </button>
             <p id={synopsisId} hidden={!isSynopsisOpen} className="mt-4 border-l border-highlight/50 pl-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-muted">
-              {entry.synopsis}
+              {entry.teaser}
             </p>
           </div>
         </div>

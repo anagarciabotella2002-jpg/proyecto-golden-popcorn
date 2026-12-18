@@ -1,6 +1,6 @@
 # Golden Popcorn
 
-Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás el carrusel **Películas y series destacadas**, un buscador y una fila horizontal de películas y series por género. Pulsa una tarjeta del catálogo o un resultado del buscador para abrir su ficha y consultar el género y la sinopsis.
+Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás un carrusel de destacados y un buscador. El botón **Ver sinopsis** del carrusel abre la descripción breve. Pulsa un resultado del buscador para consultar la ficha y su sinopsis completa.
 
 ## Desarrollo local
 
@@ -54,7 +54,7 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 
 - **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
 - **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.
-- **Secciones por género:** elige **Nueva sección** y escribe un encabezado y un género. La inclusión automática agrupa fichas actuales y futuras que coincidan con ese género (por ejemplo, «Suspense» también encaja en «Thriller»). Puedes sumar otras fichas a mano o desactivar la inclusión automática para mostrar solo las que marques. Los bloques vacíos no aparecen en Inicio.
+- **Secciones por género:** la configuración sigue disponible en Admin, aunque por ahora los bloques no se muestran en Inicio. Puedes crear secciones e incluir títulos por coincidencia de género o seleccionarlos a mano.
 - **Secciones del catálogo:** si quieres un bloque adicional, elige **Nueva sección** para crear un grupo como «Estrenos recientes». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
 - **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
 
