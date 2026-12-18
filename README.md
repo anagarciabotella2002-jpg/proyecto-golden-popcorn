@@ -2,6 +2,8 @@
 
 Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás un buscador, un carrusel de destacados y, debajo del carrusel, una fila de películas y series por género. El botón **Ver sinopsis** del carrusel abre la descripción breve. Pulsa una tarjeta del catálogo o un resultado del buscador para consultar la ficha y su sinopsis completa.
 
+Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados, filas por género y resultados de búsqueda. Las fichas que no encajan en una fila aparecen al final, en **Más películas** o **Más series**.
+
 ## Desarrollo local
 
 Entorno verificado con Node.js 22.19.0 y npm 10.9.3.
@@ -54,7 +56,7 @@ Para habilitar el envío en tu proyecto de Supabase:
 
 Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).
 
-- **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** para incluirla en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** para incluirla en Inicio y en la página de su tipo. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas.
 - **Ajustes** (`/admin/ajustes`): usa **Secciones personalizadas** para crear bloques para Inicio, como «Estrenos recientes», o cambia el icono de la web (hasta 512 KB).
 

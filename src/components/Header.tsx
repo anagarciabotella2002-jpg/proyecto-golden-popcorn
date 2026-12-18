@@ -1,4 +1,5 @@
 import logo from '../../logo/logo.png';
+import { catalogPages, type CatalogPage } from '../data/catalogPages';
 import type { CatalogTitle } from '../data/featuredTitles';
 import { TitleSearch } from './TitleSearch';
 
@@ -8,13 +9,15 @@ type HeaderProps = {
   icon: string | null;
   titles: CatalogTitle[];
   isDemoCatalog: boolean;
-  isHome: boolean;
+  activeCatalogPage?: CatalogPage;
   hasSession: boolean;
   showAdmin: boolean;
   isAccount: boolean;
 };
 
-export function Header({ icon, titles, isHome, isDemoCatalog, hasSession, showAdmin, isAccount }: HeaderProps) {
+export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, showAdmin, isAccount }: HeaderProps) {
+  const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()}` : undefined;
+
   return (
     <header className="border-y border-muted/15 bg-surface">
       <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(12rem,16rem)] lg:px-8">
@@ -39,16 +42,21 @@ export function Header({ icon, titles, isHome, isDemoCatalog, hasSession, showAd
           aria-label="Navegación principal"
           className="border-t border-muted/15 pt-3 md:justify-self-end md:border-0 md:pt-0 lg:justify-self-center"
         >
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium lg:gap-x-6">
-            <li>
-              <a
-                href="/"
-                aria-current={isHome ? 'page' : undefined}
-                className={`inline-flex rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight ${isHome ? 'bg-canvas text-highlight ring-1 ring-highlight/30' : 'text-muted hover:text-highlight'}`}
-              >
-                Inicio
-              </a>
-            </li>
+          <ul className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm font-medium xl:gap-x-4">
+            {catalogPages.map(({ path, label }) => {
+              const isActive = activeCatalogPage?.path === path;
+              return (
+                <li key={path}>
+                  <a
+                    href={path}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight ${isActive ? 'bg-canvas text-highlight ring-1 ring-highlight/30' : 'text-muted hover:text-highlight'}`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              );
+            })}
             {upcomingSections.map((section) => (
               <li key={section}>
                 <span role="link" aria-disabled="true" className="text-muted/75">
@@ -72,7 +80,7 @@ export function Header({ icon, titles, isHome, isDemoCatalog, hasSession, showAd
         </nav>
 
         <div className="min-w-0 md:col-span-2 lg:col-span-1">
-          <TitleSearch titles={titles} isDemo={isDemoCatalog} />
+          <TitleSearch titles={titles} isDemo={isDemoCatalog} label={searchLabel} />
         </div>
       </div>
     </header>

@@ -3,7 +3,7 @@ import type { CatalogTitle } from '../data/featuredTitles';
 import { normalizeTitle } from '../data/normalizeTitle';
 import { getTitlePath } from '../data/titlePaths';
 
-export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo: boolean }) {
+export function TitleSearch({ titles, isDemo, label = 'Buscar películas y series' }: { titles: CatalogTitle[]; isDemo: boolean; label?: string }) {
   const searchId = useId();
   const resultsId = `${searchId}-results`;
   const searchInput = useRef<HTMLInputElement>(null);
@@ -25,7 +25,7 @@ export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo
   return (
     <div
       role="search"
-      aria-label="Catálogo de películas y series"
+      aria-label={label}
       className="relative"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -40,7 +40,7 @@ export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo
         }
       }}
     >
-      <label htmlFor={searchId} className="sr-only">Buscar películas y series</label>
+      <label htmlFor={searchId} className="sr-only">{label}</label>
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -58,7 +58,7 @@ export function TitleSearch({ titles, isDemo }: { titles: CatalogTitle[]; isDemo
         ref={searchInput}
         type="search"
         autoComplete="off"
-        placeholder="Buscar películas y series"
+        placeholder={label}
         aria-controls={resultsId}
         className="h-11 w-full rounded-lg border border-muted/55 bg-canvas pr-3 pl-10 text-base text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight sm:text-sm"
         value={query}

@@ -5,6 +5,7 @@ import { CatalogGallery, GenreGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
 import { getAdminPage } from './data/adminPages';
+import { getCatalogPage } from './data/catalogPages';
 import { isTitleFeatured } from './data/featuredTitles';
 import { sampleTitles } from './data/sampleTitles';
 import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings } from './data/siteSettings';
@@ -22,6 +23,8 @@ export function App() {
   const [settings, setSettings] = useState(loadSiteSettings);
   const { pathname } = window.location;
   const adminPage = getAdminPage(pathname);
+  const activeCatalogPage = getCatalogPage(pathname);
+  const category = activeCatalogPage?.kind ? activeCatalogPage : undefined;
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const session = useSession();
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
@@ -29,11 +32,14 @@ export function App() {
   const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage;
   const genres = useGenreSections(settings.genreSections, (genreSections) => updateSettings({ genreSections }), usesGenres);
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
+  const categoryTitles = category ? titles.filter(({ kind }) => kind === category.kind) : titles;
+  const categoryLabel = category?.label.toLowerCase();
   const titleId = getTitleId(pathname);
   const activeTitle = titles.find(({ id }) => id === titleId);
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
-    : isAccount ? 'Mi cuenta | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn` : 'Golden Popcorn';
+    : isAccount ? 'Mi cuenta | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn`
+      : category ? `${category.label} | Golden Popcorn` : 'Golden Popcorn';
 
   useEffect(() => {
     document.getElementById('site-icon')?.setAttribute('href', settings.icon ?? defaultFavicon);
@@ -66,22 +72,23 @@ export function App() {
     </main>
   );
 
-  const featuredTitles = catalog.titles.filter(isTitleFeatured);
+  const featuredTitles = catalog.titles.filter((entry) => (!category || entry.kind === category.kind) && isTitleFeatured(entry));
   const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
-      {catalog.titles.length > 0 ? (
+      {category && <h1 className="mb-5 text-3xl font-black tracking-tight sm:text-4xl">{category.label}</h1>}
+      {categoryTitles.length > 0 ? (
         <>
-          {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
-          {!genres.isLoading && <GenreGallery sections={genres.sections} titles={titles} />}
-          <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />
+          {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} titleHeading={category ? 'h2' : 'h1'} />}
+          {!genres.isLoading && <GenreGallery sections={genres.sections} titles={categoryTitles} remainingHeading={categoryLabel && `Más ${categoryLabel}`} />}
+          {!category && <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />}
         </>
-      ) : <p className="py-4 text-muted">Aún no hay películas ni series en el catálogo.</p>}
+      ) : <p className="py-4 text-muted">Aún no hay {categoryLabel ?? 'películas ni series'} en el catálogo.</p>}
     </main>
   ));
 
   return (
     <>
-      <Header icon={settings.icon} titles={titles} isHome={pathname === '/'} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={isCatalogAdmin(session)} isAccount={isAccount} />
+      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={isCatalogAdmin(session)} isAccount={isAccount} />
       {isAccount ? (
         <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
           <Account session={session} />

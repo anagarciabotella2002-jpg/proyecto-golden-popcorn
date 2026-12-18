@@ -20,9 +20,14 @@ function TitleGrid({ entries, horizontal = false }: { entries: CatalogTitle[]; h
   );
 }
 
-export function GenreGallery({ sections, titles }: { sections: GenreSection[]; titles: CatalogTitle[] }) {
-  const populated = sections.map((section) => ({ ...section, entries: getGenreEntries(section, titles) }))
+export function GenreGallery({ sections, titles, remainingHeading }: { sections: GenreSection[]; titles: CatalogTitle[]; remainingHeading?: string }) {
+  const populated = sections.map((section) => ({ id: section.id, heading: section.heading, entries: getGenreEntries(section, titles) }))
     .filter(({ entries }) => entries.length > 0);
+  if (remainingHeading) {
+    const listedIds = new Set(populated.flatMap(({ entries }) => entries.map(({ id }) => id)));
+    const remaining = titles.filter(({ id }) => !listedIds.has(id));
+    if (remaining.length > 0) populated.push({ id: 'otros-titulos', heading: remainingHeading, entries: remaining });
+  }
   if (!populated.length) return null;
 
   return (
