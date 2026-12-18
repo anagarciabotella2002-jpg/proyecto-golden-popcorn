@@ -4,6 +4,7 @@ import { CatalogAdminGate, isCatalogAdmin } from './components/admin/CatalogAdmi
 import { CatalogGallery } from './components/CatalogGallery';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
+import { getAdminPage } from './data/adminPages';
 import { isTitleFeatured } from './data/featuredTitles';
 import { sampleTitles } from './data/sampleTitles';
 import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings } from './data/siteSettings';
@@ -19,7 +20,7 @@ const Account = lazy(() => import('./pages/Account').then(({ Account }) => ({ de
 export function App() {
   const [settings, setSettings] = useState(loadSiteSettings);
   const { pathname } = window.location;
-  const isAdmin = /^\/admin\/?$/.test(pathname);
+  const adminPage = getAdminPage(pathname);
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const session = useSession();
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
@@ -29,7 +30,7 @@ export function App() {
   const activeTitle = titles.find(({ id }) => id === titleId);
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
-    : isAccount ? 'Mi cuenta | Golden Popcorn' : isAdmin ? 'Administración | Golden Popcorn' : 'Golden Popcorn';
+    : isAccount ? 'Mi cuenta | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn` : 'Golden Popcorn';
 
   useEffect(() => {
     document.getElementById('site-icon')?.setAttribute('href', settings.icon ?? defaultFavicon);
@@ -54,7 +55,7 @@ export function App() {
 
   const catalogStatus = (catalog.isLoading || catalog.error) && (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {isAdmin && <a href="/" className="mb-4 inline-block text-sm font-semibold text-highlight">← Volver a la portada</a>}
+      {adminPage && <a href="/" className="mb-4 inline-block text-sm font-semibold text-highlight">← Volver a la portada</a>}
       {catalog.error ? <p role="alert" className="text-muted">{catalog.error}</p> : <p role="status" className="text-muted">Cargando el catálogo…</p>}
       {catalog.error && supabase && (
         <button type="button" onClick={catalog.retry} className="mt-4 rounded-lg border border-highlight/50 px-3 py-2 text-sm font-bold text-highlight">Reintentar</button>
@@ -81,9 +82,9 @@ export function App() {
         <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
           <Account session={session} />
         </Suspense>
-      ) : isAdmin ? (
+      ) : adminPage ? (
         <CatalogAdminGate session={session}>
-          {catalogStatus || <Admin settings={settings} titles={catalog.titles} genreTitles={titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
+          {catalogStatus || <Admin page={adminPage} settings={settings} titles={catalog.titles} genreTitles={titles} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
         </CatalogAdminGate>
       ) : catalogPage}
     </>

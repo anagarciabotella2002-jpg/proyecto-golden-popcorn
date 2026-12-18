@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AccountAccess } from '../components/account/AccountAccess';
-import { ChangePasswordForm } from '../components/account/ChangePasswordForm';
 import { PasswordRecovery } from '../components/account/PasswordRecovery';
 import { accountLink } from '../components/account/accountFields';
 import { supabase } from '../data/supabase';
@@ -40,7 +39,6 @@ export function Account({ session }: { session: Session | null | undefined }) {
           : session ? (
             <>
               <p className="mt-3 wrap-anywhere text-muted">Sesión iniciada como <strong className="text-foreground">{session.user.email}</strong>.</p>
-              {session.user.email && <ChangePasswordForm client={supabase} currentEmail={session.user.email} />}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
                 <a className={accountLink} href="/cuenta?modo=recuperar">Recuperar contraseña por correo</a>
                 <button type="button" className={`${accountLink} min-h-11 disabled:opacity-60`} disabled={signingOut} onClick={() => void signOut()}>

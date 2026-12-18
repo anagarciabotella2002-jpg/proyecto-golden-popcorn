@@ -35,7 +35,9 @@ Aplica la [migración de imágenes originales](supabase/migrations/2026121602000
 
 Aplica la [migración de selección de destacados](supabase/migrations/20261217000000_select_featured_titles.sql) para elegir qué fichas aparecen en el carrusel. Conserva los títulos que ya estaban destacados.
 
-Por último, ejecuta la [migración de secciones por género](supabase/migrations/20261218000000_create_genre_sections.sql) y después la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql). La primera crea Comedia, Thriller, Ciencia ficción, Drama, Animación y Terror. La segunda añade hasta seis películas y seis series sin reemplazar fichas con el mismo título y tipo. Las fichas nuevas tienen sinopsis y una tarjeta tipográfica hasta que se les suba una portada.
+Ejecuta la [migración de secciones por género](supabase/migrations/20261218000000_create_genre_sections.sql) y después la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql). La primera crea Comedia, Thriller, Ciencia ficción, Drama, Animación y Terror. La segunda añade hasta seis películas y seis series sin reemplazar fichas con el mismo título y tipo. Las fichas nuevas tienen sinopsis y una tarjeta tipográfica hasta que se les suba una portada.
+
+Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000_allow_empty_genre_sections.sql) para poder guardar una sección manual vacía y asignarle películas o series más adelante. Si ya ejecutaste las migraciones anteriores, solo necesitas ejecutar este último archivo.
 
 ## Cuentas y correo de Supabase Auth
 
@@ -52,11 +54,9 @@ Para habilitar el envío en tu proyecto de Supabase:
 
 Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).
 
-- **Películas y series:** añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen.
-- **Reparto y dónde verla:** al editar una ficha, escribe un nombre o plataforma por línea. Los campos son opcionales y la disponibilidad indicada corresponde a España.
-- **Secciones por género:** la configuración sigue disponible en Admin, aunque por ahora los bloques no se muestran en Inicio. Puedes crear secciones e incluir títulos por coincidencia de género o seleccionarlos a mano.
-- **Secciones del catálogo:** si quieres un bloque adicional, elige **Nueva sección** para crear un grupo como «Estrenos recientes». Escribe un encabezado, añade una descripción opcional y elige qué fichas mostrar, o incluye todo el catálogo.
-- **Icono de la web:** cambia el icono del encabezado y de la pestaña del navegador (hasta 512 KB).
+- **Películas y series** (`/admin`): añade o edita fichas. Marca **Destacar en el carrusel** para incluir una ficha en Inicio. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Géneros** (`/admin/generos`): crea o edita secciones por género. Puedes guardarlas vacías, activar la inclusión automática o seleccionar títulos a mano. Los bloques por género no se muestran en Inicio por ahora.
+- **Ajustes** (`/admin/ajustes`): crea bloques personalizados para Inicio, como «Estrenos recientes», o cambia el icono de la web (hasta 512 KB).
 
 Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
 

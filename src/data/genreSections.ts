@@ -41,6 +41,5 @@ export function isGenreSection(value: unknown): value is GenreSection {
     && typeof section.heading === 'string' && section.heading.trim().length > 0 && section.heading.length <= 100
     && typeof section.genre === 'string' && section.genre.length <= maxGenreLength && Boolean(normalizeGenre(section.genre))
     && typeof section.autoInclude === 'boolean'
-    && Array.isArray(section.titleIds) && section.titleIds.every((id) => typeof id === 'string' && id.length > 0)
-    && (section.autoInclude || section.titleIds.length > 0);
+    && Array.isArray(section.titleIds) && section.titleIds.every((id) => typeof id === 'string' && id.length > 0);
 }

@@ -32,9 +32,9 @@ function GenreSectionFields({ section, titles, disabled }: { section?: GenreSect
         <span>Incluir automáticamente las fichas de este género, también las nuevas</span>
       </label>
       <fieldset className="min-w-0">
-        <legend className="text-sm font-semibold">Seleccionar fichas a mano</legend>
+        <legend className="text-sm font-semibold">Seleccionar fichas a mano (opcional)</legend>
         <p className="mt-1 text-xs text-muted">
-          {autoInclude ? `Coincidencias automáticas: ${matches.size}. Puedes añadir otras fichas.` : 'Solo se mostrarán las fichas que marques.'}
+          {autoInclude ? `Coincidencias automáticas: ${matches.size}. Puedes añadir otras fichas.` : 'Puedes dejar la sección vacía y añadir fichas más adelante.'}
         </p>
         <div className="mt-2 max-h-60 space-y-3 overflow-y-auto rounded-lg border border-muted/20 bg-canvas p-3">
           {titles.length === 0 && <p className="text-sm text-muted">Aún no hay fichas en el catálogo.</p>}
@@ -86,11 +86,6 @@ export function GenreSectionsForm({ sections, titles, onSave, onRemove }: GenreS
       autoInclude: form.has('autoInclude'),
       titleIds: form.getAll('titleIds').map(String),
     };
-    if (!section.autoInclude && section.titleIds.length === 0) {
-      setNotice('');
-      setError('Selecciona al menos una película o serie, o activa la inclusión automática.');
-      return;
-    }
     if (!isGenreSection(section)) {
       setNotice('');
       setError('Escribe un encabezado y un género válidos.');

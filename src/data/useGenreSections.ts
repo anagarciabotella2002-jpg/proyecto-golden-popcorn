@@ -70,6 +70,9 @@ export function useGenreSections(localSections: GenreSection[], saveLocal: (sect
     const table = supabase.from('catalog_genre_sections');
     const query = isNew ? table.insert({ id, ...fields }) : table.update(fields).eq('id', id);
     const { data, error } = await query.select().single();
+    if (error?.code === '23514' && error.message.includes('catalog_genre_sections_check')) {
+      throw new Error('Aplica la migración de géneros sin fichas en Supabase antes de guardar una sección vacía.');
+    }
     if (error) throw new Error('No se pudo guardar la sección. Comprueba tu sesión e inténtalo de nuevo.');
     setRemoteSections((sections) => updateList(sections, toSection(data)));
   }
