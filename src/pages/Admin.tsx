@@ -93,12 +93,12 @@ export function Admin({ page, settings, titles, genreTitles, genres, isDemo, onS
         {page.id === 'titles' ? (
           <TitleEditor titles={titles} onSaveTitle={onSaveTitle} onDownloadOriginal={onDownloadOriginal} />
         ) : page.id === 'genres' ? (
-          <GenreEditor genres={genres} genreTitles={genreTitles} />
-        ) : (
-          <div className="grid items-start gap-5 sm:grid-cols-2">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
+            <GenreEditor genres={genres} genreTitles={genreTitles} />
             <CatalogSectionsForm sections={settings.catalogSections} titles={titles} onSave={(catalogSections) => onSave({ catalogSections })} />
-            <SiteIconForm icon={settings.icon} onSave={(icon) => onSave({ icon })} />
           </div>
+        ) : (
+          <SiteIconForm icon={settings.icon} onSave={(icon) => onSave({ icon })} />
         )}
       </div>
     </main>
