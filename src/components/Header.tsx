@@ -1,6 +1,7 @@
 import logo from '../../logo/logo.png';
 import { catalogPages, type CatalogPage } from '../data/catalogPages';
 import type { CatalogTitle } from '../data/featuredTitles';
+import { ProfileAvatar } from './account/ProfileAvatar';
 import { TitleSearch } from './TitleSearch';
 
 const upcomingSections = ['Novedades', 'Favoritos'];
@@ -11,11 +12,13 @@ type HeaderProps = {
   isDemoCatalog: boolean;
   activeCatalogPage?: CatalogPage;
   hasSession: boolean;
+  profileName: string;
+  avatarUrl?: string;
   showAdmin: boolean;
   isAccount: boolean;
 };
 
-export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, showAdmin, isAccount }: HeaderProps) {
+export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount }: HeaderProps) {
   const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()}` : undefined;
 
   return (
@@ -72,8 +75,11 @@ export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSess
               </li>
             )}
             <li>
-              <a href="/cuenta" aria-current={isAccount ? 'page' : undefined} className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
-                {hasSession ? 'Mi cuenta' : 'Iniciar sesión'}
+              <a
+                href="/cuenta" aria-label={hasSession ? 'Mi cuenta' : undefined} aria-current={isAccount ? 'page' : undefined}
+                className={`inline-flex min-h-10 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight ${hasSession ? 'hover:ring-2 hover:ring-highlight/50' : 'border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas'}`}
+              >
+                {hasSession ? <ProfileAvatar url={avatarUrl} name={profileName} className="size-10 text-sm" /> : 'Iniciar sesión'}
               </a>
             </li>
           </ul>

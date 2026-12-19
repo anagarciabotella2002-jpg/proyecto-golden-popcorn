@@ -2,10 +2,12 @@ import { useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AccountAccess } from '../components/account/AccountAccess';
 import { PasswordRecovery } from '../components/account/PasswordRecovery';
+import { ProfileForm } from '../components/account/ProfileForm';
 import { accountLink } from '../components/account/accountFields';
+import type { UserProfile } from '../data/profile';
 import { supabase } from '../data/supabase';
 
-export function Account({ session }: { session: Session | null | undefined }) {
+export function Account({ session, profile, avatarUrl }: { session: Session | null | undefined; profile: UserProfile; avatarUrl?: string }) {
   const mode = new URLSearchParams(window.location.search).get('modo');
   const recover = mode === 'recuperar';
   const register = mode === 'registro';
@@ -39,7 +41,8 @@ export function Account({ session }: { session: Session | null | undefined }) {
           : session ? (
             <>
               <p className="mt-3 wrap-anywhere text-muted">Sesión iniciada como <strong className="text-foreground">{session.user.email}</strong>.</p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              <ProfileForm key={session.user.id} client={supabase} userId={session.user.id} profile={profile} avatarUrl={avatarUrl} />
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-highlight/20 pt-4 text-sm">
                 <a className={accountLink} href="/cuenta?modo=recuperar">Recuperar contraseña por correo</a>
                 <button type="button" className={`${accountLink} min-h-11 disabled:opacity-60`} disabled={signingOut} onClick={() => void signOut()}>
                   {signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}

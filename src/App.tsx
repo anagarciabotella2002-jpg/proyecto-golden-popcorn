@@ -7,12 +7,14 @@ import { Header } from './components/Header';
 import { getAdminPage, getAdminTitleEditId, getAdminTitleEditPath } from './data/adminPages';
 import { getCatalogPage } from './data/catalogPages';
 import { isTitleFeatured } from './data/featuredTitles';
+import { readUserProfile } from './data/profile';
 import { sampleTitles } from './data/sampleTitles';
 import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings } from './data/siteSettings';
 import { supabase } from './data/supabase';
 import { getTitleId, titlePathPrefix } from './data/titlePaths';
 import { useCatalog } from './data/useCatalog';
 import { useGenreSections } from './data/useGenreSections';
+import { useProfileAvatar } from './data/useProfileAvatar';
 import { useSession } from './data/useSession';
 import { Admin } from './pages/Admin';
 import { TitleDetails } from './pages/TitleDetails';
@@ -27,6 +29,8 @@ export function App() {
   const category = activeCatalogPage?.kind ? activeCatalogPage : undefined;
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const session = useSession();
+  const profile = readUserProfile(session?.user);
+  const avatarUrl = useProfileAvatar(profile.avatarPath);
   const canAdministerCatalog = isCatalogAdmin(session);
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }), !adminPage && !isAccount);
@@ -81,7 +85,7 @@ export function App() {
       {categoryTitles.length > 0 ? (
         <>
           {featuredTitles.length > 0 && <FeaturedCarousel titles={featuredTitles} />}
-          {!genres.isLoading && <GenreGallery sections={genres.sections} titles={categoryTitles} remainingHeading={categoryLabel && `Más ${categoryLabel}`} />}
+          {!genres.isLoading && <GenreGallery sections={genres.sections} titles={categoryTitles} includeCatalogGenres={Boolean(category)} />}
           {!category && <CatalogGallery sections={settings.catalogSections} titles={catalog.titles} />}
         </>
       ) : <p className="py-4 text-muted">Aún no hay {categoryLabel ?? 'películas ni series'} en el catálogo.</p>}
@@ -90,10 +94,10 @@ export function App() {
 
   return (
     <>
-      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} showAdmin={canAdministerCatalog} isAccount={isAccount} />
+      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} profileName={profile.name} avatarUrl={avatarUrl} showAdmin={canAdministerCatalog} isAccount={isAccount} />
       {isAccount ? (
         <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
-          <Account session={session} />
+          <Account session={session} profile={profile} avatarUrl={avatarUrl} />
         </Suspense>
       ) : adminPage ? (
         <CatalogAdminGate session={session}>
