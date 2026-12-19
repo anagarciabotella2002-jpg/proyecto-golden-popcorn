@@ -1,6 +1,6 @@
 import type { CatalogSection } from '../data/catalogSections';
 import type { CatalogTitle } from '../data/featuredTitles';
-import { getGenreEntries, type GenreSection } from '../data/genreSections';
+import { getCatalogGenreRows, type GenreSection } from '../data/genreSections';
 import { HorizontalTitleList } from './HorizontalTitleList';
 import { TitleCard } from './TitleCard';
 
@@ -17,14 +17,8 @@ function TitleRow({ entries, labelledBy }: { entries: CatalogTitle[]; labelledBy
   );
 }
 
-export function GenreGallery({ sections, titles, remainingHeading }: { sections: GenreSection[]; titles: CatalogTitle[]; remainingHeading?: string }) {
-  const populated = sections.map((section) => ({ id: section.id, heading: section.heading, entries: getGenreEntries(section, titles) }))
-    .filter(({ entries }) => entries.length > 0);
-  if (remainingHeading) {
-    const listedIds = new Set(populated.flatMap(({ entries }) => entries.map(({ id }) => id)));
-    const remaining = titles.filter(({ id }) => !listedIds.has(id));
-    if (remaining.length > 0) populated.push({ id: 'otros-titulos', heading: remainingHeading, entries: remaining });
-  }
+export function GenreGallery({ sections, titles, includeCatalogGenres = false }: { sections: GenreSection[]; titles: CatalogTitle[]; includeCatalogGenres?: boolean }) {
+  const populated = getCatalogGenreRows(sections, titles, includeCatalogGenres);
   if (!populated.length) return null;
 
   return (

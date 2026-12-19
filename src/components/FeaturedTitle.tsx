@@ -27,12 +27,12 @@ export function FeaturedTitle({ entry, onSynopsisToggle }: FeaturedTitleProps) {
         </div>
 
         <div className="flex min-h-56 min-w-0 items-center px-5 py-6 sm:px-9 sm:py-9 md:col-start-1 md:row-start-1 lg:px-14 lg:py-12">
-          <div className="max-w-lg wrap-anywhere">
+          <div className="min-w-0 max-w-lg wrap-anywhere">
             <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-widest text-highlight uppercase">
               <span aria-hidden="true" className="h-px w-5 bg-highlight" />
               En portada
             </p>
-            <h1 className="line-clamp-2 font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
+            <h1 className="font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.05] font-bold tracking-tight">
               {entry.title}
             </h1>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-muted">

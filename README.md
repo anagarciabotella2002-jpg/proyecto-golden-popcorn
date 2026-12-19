@@ -4,7 +4,7 @@ Aplicación web para descubrir películas y series, construida con React, Vite, 
 
 Las filas del catálogo se desplazan a mano y no muestran barra: arrastra las tarjetas con el ratón, desliza con el dedo o el panel táctil, o enfoca la fila y usa las flechas del teclado.
 
-Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados, filas por género y resultados de búsqueda. Las fichas que no encajan en una fila aparecen al final, en **Más películas** o **Más series**.
+Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados y resultados de búsqueda. Las fichas aparecen por género; si la ficha tiene un género que aún no tiene fila, esta se crea automáticamente.
 
 Si dejas abierta la portada o una página del catálogo mientras editas una ficha en otra pestaña, el catálogo se consulta de nuevo al regresar a ella.
 
@@ -51,6 +51,9 @@ Si todavía no las aplicaste, ejecuta también la [migración de datos de ficha]
 
 - **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Las cuentas administradoras se autorizan desde Supabase con el permiso `catalog_admin`, como se indica arriba.
 - **Cambio de contraseña:** se hace desde **Mi cuenta** con la contraseña actual. Si la olvidaste, selecciona **¿Olvidaste tu contraseña?**, introduce el código que recibas y elige una nueva.
+- **Tu perfil:** en **Mi cuenta** puedes editar tu nombre visible, escribir una biografía opcional y elegir, cambiar o quitar tu foto. Selecciona un JPG, PNG o WebP de hasta 5 MB, revisa la vista previa y pulsa **Guardar perfil**. Pulsa tu avatar en el encabezado para volver a tu cuenta.
+
+Para habilitar las fotos de perfil, abre **SQL Editor → New query** en el proyecto de Supabase que usa la aplicación. Pega y ejecuta una sola vez la [migración de fotos de perfil](supabase/migrations/20261219000000_create_profile_avatars.sql). Crea el bucket privado `profile-avatars` y permite a cada cuenta subir, leer y borrar solo sus propias fotos. Si ves un error al guardar la foto, comprueba en **Storage** que el bucket existe en el mismo proyecto y vuelve a intentar guardar el perfil.
 
 Para habilitar el envío en tu proyecto de Supabase:
 
