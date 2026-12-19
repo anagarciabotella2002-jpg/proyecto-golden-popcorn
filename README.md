@@ -2,6 +2,8 @@
 
 Aplicación web para descubrir películas y series, construida con React, Vite, TypeScript y Tailwind CSS. En Inicio encontrarás un buscador, un carrusel de destacados y, debajo del carrusel, una fila de películas y series por género. El botón **Ver sinopsis** del carrusel abre la descripción breve. Pulsa una tarjeta del catálogo o un resultado del buscador para consultar la ficha y su sinopsis completa.
 
+Las filas del catálogo se desplazan a mano y no muestran barra: arrastra las tarjetas con el ratón, desliza con el dedo o el panel táctil, o enfoca la fila y usa las flechas del teclado.
+
 Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados, filas por género y resultados de búsqueda. Las fichas que no encajan en una fila aparecen al final, en **Más películas** o **Más series**.
 
 Si dejas abierta la portada o una página del catálogo mientras editas una ficha en otra pestaña, el catálogo se consulta de nuevo al regresar a ella.
