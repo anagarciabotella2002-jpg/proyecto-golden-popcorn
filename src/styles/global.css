@@ -22,3 +22,13 @@
     font-family: var(--font-sans);
   }
 }
+
+@layer components {
+  .horizontal-title-list {
+    scrollbar-width: none;
+  }
+
+  .horizontal-title-list::-webkit-scrollbar {
+    display: none;
+  }
+}
