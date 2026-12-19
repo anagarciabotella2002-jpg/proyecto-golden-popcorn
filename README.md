@@ -61,6 +61,12 @@ Para habilitar el envío en tu proyecto de Supabase:
 2. Deja activa la confirmación por correo para el registro. En **Authentication → Email Templates**, abre **Reset password** y pega el contenido de [`supabase/templates/recovery.html`](supabase/templates/recovery.html). La plantilla usa `{{ .Token }}` para enviar el código que espera el formulario.
 3. Configura **Custom SMTP** para que reciban correos las personas ajenas al equipo de Supabase. El servicio de correo predeterminado de Supabase solo envía a direcciones autorizadas del equipo.
 
+## Favoritos
+
+Inicia sesión y pulsa el corazón **Favorito** en la ficha de una película o serie para guardarla. Pulsa el corazón otra vez para quitarla. En **Favoritos** (`/favoritos`) verás los títulos guardados, empezando por los más recientes. La lista se guarda en tu cuenta y solo es visible para ti.
+
+Para habilitar esta función, ejecuta una sola vez la [migración de Favoritos](supabase/migrations/20261219010000_create_catalog_favorites.sql) en **SQL Editor → New query** del proyecto de Supabase, después de la migración inicial del catálogo.
+
 ## Panel de administración
 
 Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).

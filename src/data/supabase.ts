@@ -56,6 +56,12 @@ type Database = {
         Update: Partial<GenreSectionFields>;
         Relationships: [];
       };
+      catalog_favorites: {
+        Row: { user_id: string; title_id: string; created_at: string };
+        Insert: { user_id: string; title_id: string };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

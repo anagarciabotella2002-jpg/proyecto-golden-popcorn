@@ -63,7 +63,7 @@ function getCastInitials(name: string) {
   return parts.map((word) => word.match(/\p{L}/u)?.[0] ?? '').join('').toLocaleUpperCase('es');
 }
 
-export function TitleDetails({ entry, editHref }: { entry?: CatalogTitle; editHref?: string }) {
+export function TitleDetails({ entry, editHref, favoriteAction }: { entry?: CatalogTitle; editHref?: string; favoriteAction?: ReactNode }) {
   const poster = entry?.posterUrl;
   const teaser = entry?.teaser?.trim();
   const showTeaser = teaser && teaser !== entry?.synopsis.trim();
@@ -87,10 +87,15 @@ export function TitleDetails({ entry, editHref }: { entry?: CatalogTitle; editHr
                     <span aria-hidden="true" className="h-px w-8 shrink-0 bg-highlight/70" />
                     Ficha del título
                   </p>
-                  {editHref && (
-                    <a href={editHref} className="inline-flex min-h-11 items-center rounded-full border border-highlight/35 bg-surface/40 px-4 text-sm font-semibold text-highlight hover:border-highlight/65 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
-                      Editar ficha
-                    </a>
+                  {(favoriteAction || editHref) && (
+                    <div className="flex flex-wrap items-start gap-2">
+                      {favoriteAction}
+                      {editHref && (
+                        <a href={editHref} className="inline-flex min-h-11 items-center rounded-full border border-highlight/35 bg-surface/40 px-4 text-sm font-semibold text-highlight hover:border-highlight/65 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
+                          Editar ficha
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
                 <h1 id="title-heading" className="mt-4 font-serif text-[clamp(2.375rem,5.6vw,5rem)] leading-[1.05] font-bold tracking-tight">

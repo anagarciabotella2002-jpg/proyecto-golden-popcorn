@@ -1,10 +1,8 @@
 import logo from '../../logo/logo.png';
-import { catalogPages, type CatalogPage } from '../data/catalogPages';
+import { catalogPages, favoritesPath, type CatalogPage } from '../data/catalogPages';
 import type { CatalogTitle } from '../data/featuredTitles';
 import { ProfileAvatar } from './account/ProfileAvatar';
 import { TitleSearch } from './TitleSearch';
-
-const upcomingSections = ['Novedades', 'Favoritos'];
 
 type HeaderProps = {
   icon: string | null;
@@ -16,9 +14,10 @@ type HeaderProps = {
   avatarUrl?: string;
   showAdmin: boolean;
   isAccount: boolean;
+  isFavorites: boolean;
 };
 
-export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount }: HeaderProps) {
+export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount, isFavorites }: HeaderProps) {
   const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()}` : undefined;
 
   return (
@@ -60,13 +59,12 @@ export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSess
                 </li>
               );
             })}
-            {upcomingSections.map((section) => (
-              <li key={section}>
-                <span role="link" aria-disabled="true" className="text-muted/75">
-                  {section}
-                </span>
-              </li>
-            ))}
+            <li><span role="link" aria-disabled="true" className="text-muted/75">Novedades</span></li>
+            <li>
+              <a href={favoritesPath} aria-current={isFavorites ? 'page' : undefined} className="inline-flex rounded-full px-3 py-1.5 text-muted hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight aria-[current=page]:bg-canvas aria-[current=page]:text-highlight aria-[current=page]:ring-1 aria-[current=page]:ring-highlight/30">
+                Favoritos
+              </a>
+            </li>
             {showAdmin && (
               <li>
                 <a href="/admin" className="inline-flex min-h-10 items-center rounded-full border border-highlight/50 px-3 font-semibold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight">
