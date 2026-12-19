@@ -3,7 +3,13 @@ import type { FeaturedEntry } from './featuredTitles';
 
 type TitleFields = Pick<FeaturedEntry, 'title' | 'kind' | 'genre' | 'teaser' | 'synopsis'>;
 
-export type CatalogTitleInsert = TitleFields & {
+type TitleMetadataColumns = {
+  director?: string | null;
+  release_year?: number | null;
+  letterboxd_rating?: number | null;
+};
+
+export type CatalogTitleInsert = TitleFields & TitleMetadataColumns & {
   id: string;
   is_featured?: boolean;
   backdrop_path?: string | null;
@@ -14,7 +20,7 @@ export type CatalogTitleInsert = TitleFields & {
   watch_platforms?: string[];
 };
 
-export type CatalogTitleRow = TitleFields & {
+export type CatalogTitleRow = TitleFields & TitleMetadataColumns & {
   id: string;
   is_featured?: boolean;
   backdrop_path: string | null;

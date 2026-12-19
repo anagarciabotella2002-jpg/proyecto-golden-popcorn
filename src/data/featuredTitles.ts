@@ -10,6 +10,9 @@ export type CatalogTitle = {
   genre: string;
   teaser?: string;
   synopsis: string;
+  director?: string | null;
+  releaseYear?: number | null;
+  letterboxdRating?: number | null;
   castMembers?: string[];
   watchPlatforms?: string[];
   imageUrl?: string | null;

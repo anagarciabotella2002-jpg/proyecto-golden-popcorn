@@ -41,7 +41,9 @@ Aplica la [migración de selección de destacados](supabase/migrations/202612170
 
 Ejecuta la [migración de secciones por género](supabase/migrations/20261218000000_create_genre_sections.sql) y después la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql). La primera crea Comedia, Thriller, Ciencia ficción, Drama, Animación y Terror. La segunda añade hasta seis películas y seis series sin reemplazar fichas con el mismo título y tipo. Las fichas nuevas tienen sinopsis y una tarjeta tipográfica hasta que se les suba una portada.
 
-Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000_allow_empty_genre_sections.sql) para poder guardar una sección manual vacía y asignarle películas o series más adelante. Si ya ejecutaste las migraciones anteriores, solo necesitas ejecutar este último archivo.
+Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000_allow_empty_genre_sections.sql) para poder guardar una sección manual vacía y asignarle películas o series más adelante.
+
+Si todavía no las aplicaste, ejecuta también la [migración de datos de ficha](supabase/migrations/20261218030000_add_title_metadata.sql) para editar la dirección, el año y la puntuación de Letterboxd, y la [migración de eliminación de fichas](supabase/migrations/20261218040000_allow_admin_title_deletion.sql) para habilitar **Eliminar** solo a las cuentas administradoras.
 
 ## Cuentas y correo de Supabase Auth
 
@@ -60,12 +62,13 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 
 Desde la página de una película o serie, pulsa **Editar ficha** para abrir el formulario de esa ficha en Admin. El enlace solo aparece con una cuenta administradora.
 
-- **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** antes de guardar para incluirla en Inicio y en la página de su tipo. El mensaje de guardado confirma si quedó destacada. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Películas y series** (`/admin`): el listado muestra la portada, el título y el tipo de cada ficha. Busca por título o autoría y combina la búsqueda con el filtro de género. Pulsa **Editar** para abrir una ficha, **Nueva película o serie** para crear otra o **Eliminar** y confirma el título para retirarlo del catálogo.
+- **Datos de la ficha**: el formulario permite indicar la dirección, el año de estreno y la puntuación de Letterboxd (de 0,5 a 5). Marca **Destacar en el carrusel** para incluir la ficha en Inicio y en la página de su tipo. Puedes subir una **Imagen del carrusel** o reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
 - **Importar CSV** (`/admin/importar`): descarga la plantilla, rellena las fichas y revisa el resultado antes de incorporarlas al catálogo.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
 
-Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
+Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, gestionar las fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen o eliminas una ficha, sus archivos de imagen no se borran automáticamente del almacenamiento.
 
 ### Importar películas y series desde un CSV
 
@@ -77,7 +80,7 @@ Las fichas importadas se crean sin imágenes y no se incluyen en el carrusel. Pu
 
 ### Recuperar una imagen para revisarla
 
-Cada subida nueva guarda dos archivos: la versión optimizada que muestra la web y el original sin comprimir. En **Admin → Películas y series**, selecciona la ficha y pulsa **Descargar imagen original del carrusel** o **Descargar portada original**. Para revisarlo desde este proyecto, guarda o mueve el archivo descargado a `imagenes-revision/` en la raíz y comparte su nombre. Esa carpeta queda fuera de Git.
+Cada subida nueva guarda dos archivos: la versión optimizada que muestra la web y el original sin comprimir. En **Admin → Películas y series**, pulsa **Editar** y luego **Descargar imagen original del carrusel** o **Descargar portada original**. Para revisarlo desde este proyecto, guarda o mueve el archivo descargado a `imagenes-revision/` en la raíz y comparte su nombre. Esa carpeta queda fuera de Git.
 
 Las imágenes subidas antes de activar los originales solo tienen la versión optimizada. Si conservas su archivo original, vuelve a subirlo para guardar ambas versiones.
 

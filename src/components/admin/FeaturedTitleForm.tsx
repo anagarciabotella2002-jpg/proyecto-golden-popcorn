@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { getFeaturedBackdrop, isTitleFeatured, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
 import { maxTitleUploadBytes, prepareTitleImage, titleImageTypes, type TitleImageUploads } from '../../data/titleImages';
+import { isDirector, isLetterboxdRating, isReleaseYear, maxDirectorLength } from '../../data/titleMetadata';
 
 type DownloadOriginal = (path: string) => Promise<Blob>;
 
@@ -94,6 +95,11 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
     const genre = read('genre');
     const teaser = read('teaser');
     const synopsis = read('synopsis');
+    const director = read('director');
+    const yearInput = read('releaseYear');
+    const ratingInput = read('letterboxdRating');
+    const releaseYear = Number(yearInput);
+    const letterboxdRating = Number(ratingInput.replace(',', '.'));
     const castMembers = readDetailList(read('castMembers'));
     const watchPlatforms = readDetailList(read('watchPlatforms'));
     const featured = form.has('featured');
@@ -106,6 +112,18 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
 
     if (!title || !kind || !genre || !teaser || !synopsis) {
       setError('Completa el título, el tipo, el género, la descripción y la sinopsis.');
+      return;
+    }
+    if (director && !isDirector(director)) {
+      setError(`El nombre de dirección no puede superar los ${maxDirectorLength} caracteres.`);
+      return;
+    }
+    if (yearInput && (!/^\d{4}$/.test(yearInput) || !isReleaseYear(releaseYear))) {
+      setError('Introduce un año de estreno de cuatro cifras.');
+      return;
+    }
+    if (ratingInput && (!/^\d(?:[.,]\d{1,2})?$/.test(ratingInput) || !isLetterboxdRating(letterboxdRating))) {
+      setError('Introduce una puntuación de Letterboxd entre 0,5 y 5, con hasta dos decimales.');
       return;
     }
     const hasImage = posterFile || poster || backdropFile || (backdrop && !removeBackdrop);
@@ -135,6 +153,10 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
       await onSave({
         id: entry?.id ?? (crypto.randomUUID?.() ?? `title-${Date.now()}`),
         title, kind, genre, teaser, synopsis,
+        // null borra un valor anterior; undefined omite un campo que nunca se ha rellenado.
+        director: director || (entry?.director != null ? null : undefined),
+        releaseYear: yearInput ? releaseYear : entry?.releaseYear != null ? null : undefined,
+        letterboxdRating: ratingInput ? letterboxdRating : entry?.letterboxdRating != null ? null : undefined,
         featured,
         // Distingue borrar una lista existente de dejarla sin rellenar.
         castMembers: castMembers.length || entry?.castMembers?.length ? castMembers : undefined,
@@ -172,6 +194,21 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
           Género
           <input required name="genre" maxLength={80} defaultValue={entry?.genre} className={fieldClass} aria-describedby="admin-genre-help" />
           <span id="admin-genre-help" className="mt-1 block text-xs font-normal text-muted">Si hay varios géneros, sepáralos con comas, por ejemplo: Ciencia ficción, Drama.</span>
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="text-sm font-semibold">
+          Director/a (opcional)
+          <input name="director" maxLength={maxDirectorLength} defaultValue={entry?.director ?? ''} className={fieldClass} />
+        </label>
+        <label className="text-sm font-semibold">
+          Año de estreno (opcional)
+          <input name="releaseYear" inputMode="numeric" maxLength={4} defaultValue={entry?.releaseYear ?? ''} placeholder="2014" className={fieldClass} />
+        </label>
+        <label className="text-sm font-semibold">
+          Puntuación en Letterboxd (opcional)
+          <input name="letterboxdRating" inputMode="decimal" maxLength={4} defaultValue={entry?.letterboxdRating?.toString().replace('.', ',')} placeholder="4,5" className={fieldClass} aria-describedby="admin-letterboxd-help" />
+          <span id="admin-letterboxd-help" className="mt-1 block text-xs font-normal text-muted">De 0,5 a 5. Si el título no tiene nota en Letterboxd, déjalo vacío.</span>
         </label>
       </div>
       <label className="text-sm font-semibold">
