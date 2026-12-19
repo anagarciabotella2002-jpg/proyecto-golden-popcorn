@@ -1,0 +1,5 @@
+# Restauración del listado de administración — 19 de diciembre de 2026
+
+- Recuperados el listado y el editor originales de `feature/scroll-y-detalles`: búsqueda por título o autoría, filtro por género, botones **Editar** y **Eliminar**, confirmación de borrado y regreso al listado con los filtros activos. **Importar CSV** sigue en su propio apartado.
+- Archivos principales: `src/components/admin/AdminTitleList.tsx`, `src/components/admin/FeaturedTitleForm.tsx`, `src/pages/Admin.tsx` y `src/data/useCatalog.ts`. Se recuperaron también la presentación de los datos editables en `src/pages/TitleDetails.tsx` y las migraciones existentes de metadatos y permisos de eliminación.
+- Verificado con `npm run build` y en Chrome con Supabase simulado: filtros, guardado de cambios, acceso desde la ficha pública, cancelación y confirmación de borrado, aviso cuando falla el borrado e importación CSV parcial. Si las migraciones aún no están aplicadas en el proyecto de Supabase, el README indica cuáles ejecutar.

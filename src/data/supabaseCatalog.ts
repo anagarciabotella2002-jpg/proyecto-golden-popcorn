@@ -13,6 +13,9 @@ function toEntry(client: CatalogClient, row: CatalogTitleRow): FeaturedEntry {
   const images = client.storage.from(bucketName);
   return {
     id, title, kind, genre, teaser, synopsis,
+    director: row.director,
+    releaseYear: row.release_year,
+    letterboxdRating: row.letterboxd_rating,
     featured: row.is_featured,
     castMembers: cast_members,
     watchPlatforms: watch_platforms,
@@ -63,11 +66,14 @@ export async function downloadCatalogOriginal(client: CatalogClient, path: strin
 }
 
 export async function saveCatalogTitle(client: CatalogClient, entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) {
-  const { id, title, kind, genre, teaser, synopsis, imageUrl, posterUrl, featured, castMembers, watchPlatforms } = entry;
+  const { id, title, kind, genre, teaser, synopsis, imageUrl, posterUrl, featured, castMembers, watchPlatforms, director, releaseYear, letterboxdRating } = entry;
   const backdrop = await uploadImage(client, id, 'backdrop', imageUrl, uploads?.backdrop);
   const poster = await uploadImage(client, id, 'poster', posterUrl, uploads?.poster);
   const fields = {
     title, kind, genre, teaser, synopsis,
+    ...(director === undefined ? {} : { director }),
+    ...(releaseYear === undefined ? {} : { release_year: releaseYear }),
+    ...(letterboxdRating === undefined ? {} : { letterboxd_rating: letterboxdRating }),
     ...(featured === undefined ? {} : { is_featured: featured }),
     ...(castMembers ? { cast_members: castMembers } : {}),
     ...(watchPlatforms ? { watch_platforms: watchPlatforms } : {}),
@@ -84,4 +90,13 @@ export async function saveCatalogTitle(client: CatalogClient, entry: FeaturedEnt
   }
   if (error) throw new Error('No se pudo guardar la ficha en Supabase. Comprueba tu sesión y vuelve a intentarlo.');
   return toEntry(client, data);
+}
+
+export async function removeCatalogTitle(client: CatalogClient, id: string) {
+  const { data, error } = await client.from('catalog_titles').delete().eq('id', id).select('id').maybeSingle();
+  if (error?.code === '42501') {
+    throw new Error('No se pudo eliminar la ficha. Comprueba tu sesión de administración y que se haya aplicado la migración de eliminación en Supabase.');
+  }
+  if (error) throw new Error('No se pudo eliminar la ficha en Supabase. Comprueba tu conexión e inténtalo de nuevo.');
+  if (!data) throw new Error('La ficha ya no está disponible o tu cuenta no tiene permiso para eliminarla.');
 }
