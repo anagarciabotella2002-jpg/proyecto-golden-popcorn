@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AdminTitlePicker } from '../components/admin/AdminTitlePicker';
+import { CatalogCsvImport } from '../components/admin/CatalogCsvImport';
 import { CatalogSectionsForm } from '../components/admin/CatalogSectionsForm';
 import { FeaturedTitleForm } from '../components/admin/FeaturedTitleForm';
 import { GenreSectionsForm } from '../components/admin/GenreSectionsForm';
@@ -20,6 +21,7 @@ type AdminProps = {
   isDemo: boolean;
   onSave: (changes: Partial<SiteSettings>) => void;
   onSaveTitle: (entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) => Promise<void>;
+  onImportTitles: (entries: FeaturedEntry[]) => Promise<Map<string, string>>;
   onDownloadOriginal?: (path: string) => Promise<Blob>;
 };
 
@@ -80,7 +82,7 @@ function GenreEditor({ genres, genreTitles }: Pick<AdminProps, 'genres' | 'genre
   );
 }
 
-export function Admin({ page, editTitleId, settings, titles, genreTitles, genres, isDemo, onSave, onSaveTitle, onDownloadOriginal }: AdminProps) {
+export function Admin({ page, editTitleId, settings, titles, genreTitles, genres, isDemo, onSave, onSaveTitle, onImportTitles, onDownloadOriginal }: AdminProps) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <a href="/" className="inline-flex rounded text-sm font-semibold text-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">
@@ -101,6 +103,8 @@ export function Admin({ page, editTitleId, settings, titles, genreTitles, genres
       <div className="mt-5">
         {page.id === 'titles' ? (
           <TitleEditor titles={titles} editTitleId={editTitleId} onSaveTitle={onSaveTitle} onDownloadOriginal={onDownloadOriginal} />
+        ) : page.id === 'import' ? (
+          <CatalogCsvImport titles={genreTitles} onImport={onImportTitles} className={panelClass} />
         ) : page.id === 'genres' ? (
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <GenreEditor genres={genres} genreTitles={genreTitles} />
