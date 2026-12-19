@@ -61,10 +61,19 @@ Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre 
 Desde la página de una película o serie, pulsa **Editar ficha** para abrir el formulario de esa ficha en Admin. El enlace solo aparece con una cuenta administradora.
 
 - **Películas y series** (`/admin`): escribe en **Buscar ficha para editar** para filtrar por título y selecciona un resultado. Para crear una ficha, pulsa **Añadir película o serie**. Marca **Destacar en el carrusel** antes de guardar para incluirla en Inicio y en la página de su tipo. El mensaje de guardado confirma si quedó destacada. Puedes subir una **Imagen del carrusel** o dejar ese campo vacío para reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco común de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Importar CSV** (`/admin/importar`): descarga la plantilla, rellena las fichas y revisa el resultado antes de incorporarlas al catálogo.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
 
 Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, añadir o editar fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen, el archivo anterior no se borra automáticamente del almacenamiento.
+
+### Importar películas y series desde un CSV
+
+1. En **Admin → Importar CSV**, pulsa **Descargar plantilla CSV** y sustituye los dos ejemplos por tus fichas. Conserva los encabezados `titulo`, `tipo`, `genero`, `descripcion` (breve) y `sinopsis`. En `tipo`, escribe `Película` o `Serie`. Las columnas `reparto` y `plataformas` son opcionales; separa cada nombre con `|`.
+2. Guarda el archivo en formato CSV UTF-8. Puedes usar comas o punto y coma como separador, con hasta 100 fichas y 1 MB por archivo. Selecciónalo para ver el título, tipo y género de cada ficha, y la línea y motivo de los errores antes de guardar.
+3. Pulsa **Importar fichas válidas**. Las filas con errores se omiten, incluidos los títulos repetidos del mismo tipo. Al terminar, el resumen indica qué fichas se añadieron y cuáles no se pudieron guardar. Puedes corregir el CSV y volver a subirlo: las fichas que ya existen se detectan en la nueva vista previa.
+
+Las fichas importadas se crean sin imágenes y no se incluyen en el carrusel. Puedes añadirles una portada y destacarlas desde **Películas y series**. La importación usa las migraciones existentes del catálogo, incluida la [carga de nuevas producciones](supabase/migrations/20261218010000_seed_genre_titles.sql), que permite fichas sin imágenes.
 
 ### Recuperar una imagen para revisarla
 

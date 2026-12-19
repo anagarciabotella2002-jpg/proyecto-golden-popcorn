@@ -6,6 +6,7 @@ import type { TitleImageUploads } from './titleImages';
 
 const client = supabase;
 const downloadOriginal = client ? (path: string) => downloadCatalogOriginal(client, path) : undefined;
+const localSaveError = 'No se pudo guardar la ficha. Comprueba que el navegador permita guardar datos y tenga espacio disponible.';
 
 export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: FeaturedEntry[]) => void, refreshOnReturn: boolean) {
   const [remoteTitles, setRemoteTitles] = useState<FeaturedEntry[]>([]);
@@ -76,11 +77,33 @@ export function useCatalog(localTitles: FeaturedEntry[], saveLocal: (titles: Fea
       try {
         saveLocal(updateList(localTitles, entry));
       } catch {
-        throw new Error('No se pudo guardar la ficha. Comprueba que el navegador permita guardar datos y tenga espacio disponible.');
+        throw new Error(localSaveError);
       }
     }
   }
 
+  async function importTitles(entries: FeaturedEntry[]) {
+    const failures = new Map<string, string>();
+    if (supabase) {
+      const saved: FeaturedEntry[] = [];
+      for (const entry of entries) {
+        try {
+          saved.push(await saveCatalogTitle(supabase, entry, true));
+        } catch (reason) {
+          failures.set(entry.id, reason instanceof Error ? reason.message : 'No se pudo guardar la ficha.');
+        }
+      }
+      setRemoteTitles((titles) => [...titles, ...saved]);
+    } else {
+      try {
+        saveLocal([...localTitles, ...entries]);
+      } catch {
+        for (const { id } of entries) failures.set(id, localSaveError);
+      }
+    }
+    return failures;
+  }
+
   const isDemo = !supabase && !catalogConfigError;
-  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save, downloadOriginal };
+  return { titles: isDemo ? localTitles : remoteTitles, isDemo, isLoading, error, retry, save, importTitles, downloadOriginal };
 }

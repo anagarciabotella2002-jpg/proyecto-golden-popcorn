@@ -97,7 +97,7 @@ export function App() {
         </Suspense>
       ) : adminPage ? (
         <CatalogAdminGate session={session}>
-          {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onDownloadOriginal={catalog.downloadOriginal} />}
+          {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
         </CatalogAdminGate>
       ) : catalogPage}
     </>
