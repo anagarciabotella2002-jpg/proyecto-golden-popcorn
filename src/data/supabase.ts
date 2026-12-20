@@ -41,6 +41,8 @@ type GenreSectionFields = {
 
 export type GenreSectionRow = GenreSectionFields & { id: string; created_at: string };
 
+export type CatalogRatingSummary = { average_score: number | null; vote_count: number; user_score: number | null };
+
 type Database = {
   public: {
     Tables: {
@@ -56,9 +58,24 @@ type Database = {
         Update: Partial<GenreSectionFields>;
         Relationships: [];
       };
+      catalog_favorites: {
+        Row: { user_id: string; title_id: string; created_at: string };
+        Insert: { user_id: string; title_id: string };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      get_catalog_rating: {
+        Args: { p_title_id: string };
+        Returns: CatalogRatingSummary[];
+      };
+      set_catalog_rating: {
+        Args: { p_title_id: string; p_score: number | null };
+        Returns: CatalogRatingSummary[];
+      };
+    };
   };
 };
 
