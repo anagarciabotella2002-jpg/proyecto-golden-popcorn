@@ -1,8 +1,10 @@
 import logo from '../../logo/logo.png';
-import { catalogPages, favoritesPath, type CatalogPage } from '../data/catalogPages';
+import { catalogPages, favoritesPath, watchedPath, type CatalogPage } from '../data/catalogPages';
 import type { CatalogTitle } from '../data/featuredTitles';
 import { ProfileAvatar } from './account/ProfileAvatar';
 import { TitleSearch } from './TitleSearch';
+
+const navLinkClass = 'inline-flex rounded-full px-3 py-1.5 text-muted hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight aria-[current=page]:bg-canvas aria-[current=page]:text-highlight aria-[current=page]:ring-1 aria-[current=page]:ring-highlight/30';
 
 type HeaderProps = {
   icon: string | null;
@@ -15,9 +17,10 @@ type HeaderProps = {
   showAdmin: boolean;
   isAccount: boolean;
   isFavorites: boolean;
+  isWatched: boolean;
 };
 
-export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount, isFavorites }: HeaderProps) {
+export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount, isFavorites, isWatched }: HeaderProps) {
   const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()}` : undefined;
 
   return (
@@ -49,21 +52,16 @@ export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSess
               const isActive = activeCatalogPage?.path === path;
               return (
                 <li key={path}>
-                  <a
-                    href={path}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex rounded-full px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight ${isActive ? 'bg-canvas text-highlight ring-1 ring-highlight/30' : 'text-muted hover:text-highlight'}`}
-                  >
-                    {label}
-                  </a>
+                  <a href={path} aria-current={isActive ? 'page' : undefined} className={navLinkClass}>{label}</a>
                 </li>
               );
             })}
             <li><span role="link" aria-disabled="true" className="text-muted/75">Novedades</span></li>
             <li>
-              <a href={favoritesPath} aria-current={isFavorites ? 'page' : undefined} className="inline-flex rounded-full px-3 py-1.5 text-muted hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight aria-[current=page]:bg-canvas aria-[current=page]:text-highlight aria-[current=page]:ring-1 aria-[current=page]:ring-highlight/30">
-                Favoritos
-              </a>
+              <a href={favoritesPath} aria-current={isFavorites ? 'page' : undefined} className={navLinkClass}>Favoritos</a>
+            </li>
+            <li>
+              <a href={watchedPath} aria-current={isWatched ? 'page' : undefined} className={navLinkClass}>Vistos</a>
             </li>
             {showAdmin && (
               <li>

@@ -64,6 +64,24 @@ type Database = {
         Update: never;
         Relationships: [];
       };
+      catalog_watched: {
+        Row: { user_id: string; title_id: string; watched_at: string };
+        Insert: { user_id: string; title_id: string };
+        Update: never;
+        Relationships: [];
+      };
+      catalog_ratings: {
+        Row: { user_id: string; title_id: string; score: number };
+        Insert: { user_id: string; title_id: string; score: number };
+        Update: { score?: number };
+        Relationships: [{
+          foreignKeyName: 'catalog_ratings_watched_fkey';
+          columns: ['user_id', 'title_id'];
+          isOneToOne: true;
+          referencedRelation: 'catalog_watched';
+          referencedColumns: ['user_id', 'title_id'];
+        }];
+      };
     };
     Views: Record<string, never>;
     Functions: {

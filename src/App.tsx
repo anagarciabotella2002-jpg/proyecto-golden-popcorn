@@ -5,8 +5,9 @@ import { CatalogGallery, GenreGallery } from './components/CatalogGallery';
 import { FavoriteButton } from './components/FavoriteButton';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
+import { TitleWatchedAction } from './components/WatchedButton';
 import { getAdminPage, getAdminTitleEditId, getAdminTitleEditPath } from './data/adminPages';
-import { favoritesPath, getCatalogPage } from './data/catalogPages';
+import { favoritesPath, getCatalogPage, watchedPath } from './data/catalogPages';
 import { isTitleFeatured } from './data/featuredTitles';
 import { readUserProfile } from './data/profile';
 import { sampleTitles } from './data/sampleTitles';
@@ -21,6 +22,7 @@ import { useSession } from './data/useSession';
 import { Admin } from './pages/Admin';
 import { Favorites } from './pages/Favorites';
 import { TitleDetails } from './pages/TitleDetails';
+import { Watched } from './pages/Watched';
 
 const Account = lazy(() => import('./pages/Account').then(({ Account }) => ({ default: Account })));
 
@@ -32,13 +34,14 @@ export function App() {
   const category = activeCatalogPage?.kind ? activeCatalogPage : undefined;
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const isFavorites = pathname.replace(/\/$/, '') === favoritesPath;
+  const isWatched = pathname.replace(/\/$/, '') === watchedPath;
   const session = useSession();
   const profile = readUserProfile(session?.user);
   const avatarUrl = useProfileAvatar(profile.avatarPath);
   const canAdministerCatalog = isCatalogAdmin(session);
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }), !adminPage && !isAccount);
-  const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage && !isFavorites;
+  const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage && !isFavorites && !isWatched;
   const genres = useGenreSections(settings.genreSections, (genreSections) => updateSettings({ genreSections }), usesGenres);
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
   const categoryTitles = category ? titles.filter(({ kind }) => kind === category.kind) : titles;
@@ -50,7 +53,7 @@ export function App() {
     ? getAdminTitleEditPath(activeTitle.id) : undefined;
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
-    : isAccount ? 'Mi cuenta | Golden Popcorn' : isFavorites ? 'Favoritos | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn`
+    : isWatched ? 'Vistos | Golden Popcorn' : isAccount ? 'Mi cuenta | Golden Popcorn' : isFavorites ? 'Favoritos | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn`
       : category ? `${category.label} | Golden Popcorn` : 'Golden Popcorn';
 
   useEffect(() => {
@@ -86,7 +89,10 @@ export function App() {
 
   const featuredTitles = catalog.titles.filter((entry) => (!category || entry.kind === category.kind) && isTitleFeatured(entry));
   const favoriteAction = activeTitle && supabase && session !== undefined && <FavoriteButton signedIn={Boolean(session)} favorites={favorites} />;
-  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} favoriteAction={favoriteAction} /> : (
+  const watchedAction = activeTitle && supabase && !catalog.isDemo && session && (
+    <TitleWatchedAction key={`${session.user.id}:${activeTitle.id}`} client={supabase} userId={session.user.id} titleId={activeTitle.id} />
+  );
+  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} favoriteAction={favoriteAction} watchedAction={watchedAction} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
       {categoryTitles.length > 0 ? (
         <>
@@ -100,12 +106,12 @@ export function App() {
 
   return (
     <>
-      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} profileName={profile.name} avatarUrl={avatarUrl} showAdmin={canAdministerCatalog} isAccount={isAccount} isFavorites={isFavorites} />
+      <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} profileName={profile.name} avatarUrl={avatarUrl} showAdmin={canAdministerCatalog} isAccount={isAccount} isFavorites={isFavorites} isWatched={isWatched} />
       {isAccount ? (
         <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
           <Account session={session} profile={profile} avatarUrl={avatarUrl} />
         </Suspense>
-      ) : isFavorites ? <Favorites session={session} catalog={catalog} favorites={favorites} /> : adminPage ? (
+      ) : isFavorites ? <Favorites session={session} catalog={catalog} favorites={favorites} /> : isWatched ? <Watched session={session} catalog={catalog} /> : adminPage ? (
         <CatalogAdminGate session={session}>
           {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onRemoveTitle={catalog.remove} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
         </CatalogAdminGate>

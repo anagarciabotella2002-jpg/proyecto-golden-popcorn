@@ -6,6 +6,7 @@ export const catalogPages = [
 
 export type CatalogPage = (typeof catalogPages)[number];
 export const favoritesPath = '/favoritos';
+export const watchedPath = '/cuenta/vistos';
 
 export function getCatalogPage(pathname: string) {
   const path = pathname.replace(/\/$/, '') || '/';

@@ -67,6 +67,12 @@ Inicia sesión y pulsa el corazón **Favorito** en la ficha de una película o s
 
 Para habilitar esta función en un proyecto nuevo, ejecuta una sola vez la [migración de Favoritos](supabase/migrations/20261219010000_create_catalog_favorites.sql) en **SQL Editor → New query**, después de la migración inicial del catálogo.
 
+## Vistos
+
+Con la sesión iniciada, abre la ficha de una película o serie y pulsa **Marcar como visto**. Abre **Vistos** desde el encabezado o desde **Mi cuenta** para consultar tu historial privado (`/cuenta/vistos`), con lo más reciente primero. Puedes dejar un título sin puntuar o elegir de 1 a 5 estrellas y pulsar **Guardar valoración**. **Quitar valoración** borra solo las estrellas; **Quitar de Vistos** borra el título del historial y su valoración, sin modificar tus favoritos.
+
+Para habilitarlo en Supabase, aplica la [migración de valoraciones](supabase/migrations/20261220000000_create_catalog_ratings.sql) si aún no la ejecutaste. Después ejecuta una sola vez la [migración de Vistos](supabase/migrations/20261220010000_create_catalog_watched.sql) en **SQL Editor → New query**. Los títulos que ya habías puntuado aparecerán en tu historial con su nota.
+
 ## Panel de administración
 
 Con una cuenta administradora iniciada, pulsa **Admin** en el encabezado o abre `/admin` (por ejemplo, `http://localhost:5173/admin`).

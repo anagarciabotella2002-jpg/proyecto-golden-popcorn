@@ -4,6 +4,7 @@ import { AccountAccess } from '../components/account/AccountAccess';
 import { PasswordRecovery } from '../components/account/PasswordRecovery';
 import { ProfileForm } from '../components/account/ProfileForm';
 import { accountLink } from '../components/account/accountFields';
+import { watchedPath } from '../data/catalogPages';
 import type { UserProfile } from '../data/profile';
 import { supabase } from '../data/supabase';
 
@@ -41,6 +42,10 @@ export function Account({ session, profile, avatarUrl }: { session: Session | nu
           : session ? (
             <>
               <p className="mt-3 wrap-anywhere text-muted">Sesión iniciada como <strong className="text-foreground">{session.user.email}</strong>.</p>
+              <div className="mt-4 rounded-xl border border-highlight/20 px-4 py-2">
+                <a className={`${accountLink} inline-flex min-h-11 items-center text-sm`} href={watchedPath}>Vistos</a>
+                <p className="pb-2 text-sm text-muted">Consulta y puntúa las películas y series de tu historial.</p>
+              </div>
               <ProfileForm key={session.user.id} client={supabase} userId={session.user.id} profile={profile} avatarUrl={avatarUrl} />
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-highlight/20 pt-4 text-sm">
                 <a className={accountLink} href="/cuenta?modo=recuperar">Recuperar contraseña por correo</a>
