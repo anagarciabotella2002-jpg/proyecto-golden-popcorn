@@ -3,6 +3,7 @@ import { featuredTitles, getFeaturedBackdrop, titleKinds, type FeaturedEntry } f
 import { defaultGenreSections, isGenreSection, type GenreSection } from './genreSections';
 import { isTitleImageData } from './titleImages';
 import { isDirector, isLetterboxdRating, isReleaseYear } from './titleMetadata';
+import { isTitleReleaseList } from './titleReleases';
 
 export type SiteSettings = {
   titles: FeaturedEntry[];
@@ -48,12 +49,13 @@ function isFeaturedEntry(value: unknown): value is FeaturedEntry {
     && typeof entry.synopsis === 'string' && entry.synopsis.trim().length > 0
     && (entry.director == null || isDirector(entry.director))
     && (entry.releaseYear == null || isReleaseYear(entry.releaseYear))
+    && (entry.releaseEvents === undefined || isTitleReleaseList(entry.releaseEvents))
     && (entry.letterboxdRating == null || isLetterboxdRating(entry.letterboxdRating))
     && (entry.featured === undefined || typeof entry.featured === 'boolean')
     && isOptionalDetailList(entry.castMembers) && isOptionalDetailList(entry.watchPlatforms)
     && (entry.imageUrl == null || (typeof entry.imageUrl === 'string' && isTitleImageSource(entry.imageUrl)))
     && (entry.posterUrl === undefined || (typeof entry.posterUrl === 'string' && isTitleImageData(entry.posterUrl)))
-    && Boolean(entry.posterUrl || getFeaturedBackdrop({ id: entry.id, imageUrl: entry.imageUrl }));
+    && (entry.featured !== true || Boolean(entry.posterUrl || getFeaturedBackdrop({ id: entry.id, imageUrl: entry.imageUrl })));
 }
 
 export function loadSiteSettings(): SiteSettings {

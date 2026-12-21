@@ -1,5 +1,6 @@
 import type { FeaturedEntry } from './featuredTitles';
 import { normalizeTitle } from './normalizeTitle';
+import { parseTitleReleases } from './titleReleases';
 
 export const maxCsvBytes = 1024 * 1024;
 export const maxCsvTitles = 100;
@@ -11,12 +12,12 @@ const textFields = [
   ['sinopsis', 2000, 'Sinopsis'],
 ] as const;
 const requiredColumns = ['titulo', 'tipo', 'genero', 'descripcion', 'sinopsis'] as const;
-const optionalColumns = ['reparto', 'plataformas'] as const;
+const optionalColumns = ['reparto', 'plataformas', 'estrenos'] as const;
 
 export const catalogCsvTemplate = '\uFEFF' + [
   [...requiredColumns, ...optionalColumns].join(';'),
-  'El faro de invierno;Película;Drama;Una guardiana recibe una llamada inesperada.;Una guardiana debe decidir si abandona el faro durante una tormenta.;Ana Martín|Luis Vega;',
-  'Cartas del mañana;Serie;Ciencia ficción;Un grupo recibe cartas del futuro.;Cada episodio sigue a una persona que debe decidir si cambia lo que ha leído.;;',
+  'El faro de invierno;Película;Drama;Una guardiana recibe una llamada inesperada.;Una guardiana debe decidir si abandona el faro durante una tormenta.;Ana Martín|Luis Vega;;2026-01-10@Cines|2026-03-15@Filmin',
+  'Cartas del mañana;Serie;Ciencia ficción;Un grupo recibe cartas del futuro.;Cada episodio sigue a una persona que debe decidir si cambia lo que ha leído.;;;2026-02-20@Disney+',
 ].join('\r\n') + '\r\n';
 
 type CsvRecord = { line: number; cells: string[]; error?: string };
@@ -134,11 +135,23 @@ export function previewCatalogCsv(text: string, titles: readonly Pick<FeaturedEn
       else if (value.length > limit) errors.push(`${label}: máximo ${limit} caracteres.`);
     }
     if (!kind) errors.push('Tipo: escribe Película o Serie.');
-    for (const column of optionalColumns) {
-      if (read(column).length > 2000) errors.push(`${column === 'reparto' ? 'Reparto' : 'Plataformas'}: máximo 2000 caracteres.`);
+    for (const [column, label, limit] of [['reparto', 'Reparto', 2000], ['plataformas', 'Plataformas', 2000], ['estrenos', 'Estrenos', 2200]] as const) {
+      if (read(column).length > limit) errors.push(`${label}: máximo ${limit} caracteres.`);
     }
     if (cells.some((cell) => cell.includes('\0'))) errors.push('La fila contiene un carácter no válido.');
     if (errors.length || !kind) return row;
+
+    let releaseEvents;
+    try {
+      releaseEvents = parseTitleReleases(read('estrenos').split(/[|\n]/).map((item) => item.trim()).filter(Boolean).map((item) => {
+        const [date, venue, ...extra] = item.split('@');
+        if (venue === undefined || extra.length) throw new Error('Usa AAAA-MM-DD@Plataforma y separa los estrenos con |.');
+        return { date, venue };
+      }));
+    } catch (reason) {
+      errors.push(`Estrenos: ${reason instanceof Error ? reason.message : 'Revisa las fechas y plataformas.'}`);
+      return row;
+    }
 
     const key = titleKey(title, kind);
     const first = accepted.get(key);
@@ -149,6 +162,7 @@ export function previewCatalogCsv(text: string, titles: readonly Pick<FeaturedEn
       row.entry = {
         title, kind, genre, teaser: read('descripcion'), synopsis: read('sinopsis'), featured: false,
         castMembers: readList(read('reparto')), watchPlatforms: readList(read('plataformas')),
+        releaseEvents: releaseEvents.length ? releaseEvents : undefined,
       };
     }
     return row;

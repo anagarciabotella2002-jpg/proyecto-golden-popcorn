@@ -76,6 +76,7 @@ export function CatalogCsvImport({ titles, onImport, className }: CatalogCsvImpo
         />
         <p id="admin-csv-help" className="mt-2 text-sm text-muted">
           Sustituye las filas de ejemplo y conserva los encabezados. Usa CSV UTF-8 con comas o punto y coma (hasta {maxCsvTitles} fichas y 1 MB). Reparto y plataformas son opcionales; separa cada nombre con <code>|</code>.
+          La columna opcional <code>estrenos</code> acepta <code>AAAA-MM-DD@Cines|AAAA-MM-DD@Plataforma</code>.
         </p>
       </div>
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-highlight">{error}</p>}
@@ -88,13 +89,14 @@ export function CatalogCsvImport({ titles, onImport, className }: CatalogCsvImpo
         <div className="mt-4">
           <h3 className="wrap-anywhere text-sm font-bold">Archivo: {preview.fileName}</h3>
           <ul aria-label="Fichas del CSV" className="mt-2 divide-y divide-muted/20 rounded-lg border border-muted/20">
-            {preview.rows.map(({ line, title, kind, genre, errors }) => {
+            {preview.rows.map(({ line, title, kind, genre, errors, entry }) => {
               const saveError = outcome?.get(line);
               return (
                 <li key={line} className="grid gap-1 px-3 py-2 text-sm sm:grid-cols-2 sm:gap-4">
                   <div className="min-w-0 wrap-anywhere">
                     <span className="font-semibold">{title || 'Sin título'}</span>
                     <p className="text-muted">{[`Línea ${line}`, kind, genre].filter(Boolean).join(' · ')}</p>
+                    {entry?.releaseEvents?.map(({ date, venue }) => <p key={`${date}@${venue}`} className="text-muted"><time dateTime={date}>{date}</time> · {venue}</p>)}
                   </div>
                   <div className="min-w-0 wrap-anywhere">
                     {errors.length ? <p className="text-highlight">Error: {errors.join(' ')}</p> : saveError ?

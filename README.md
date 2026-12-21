@@ -6,7 +6,7 @@ Las filas del catálogo se desplazan a mano y no muestran barra: arrastra las ta
 
 Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados y resultados de búsqueda. Las fichas aparecen por género; si la ficha tiene un género que aún no tiene fila, esta se crea automáticamente.
 
-Abre **Novedades** (`/novedades`) para ver las fichas **Recién añadidas**, de la más reciente a la más antigua según su fecha de incorporación al catálogo. Puedes filtrar por **Todo**, **Películas** o **Series**, y pulsar una tarjeta para abrir su ficha. Esta página es pública.
+Abre **Novedades** (`/novedades`) para ver los estrenos registrados en España, del más reciente al más antiguo. La página muestra **Este mes** por defecto; también puedes elegir **Este año** y filtrar por tipo y plataforma. Usa la fecha de estreno en cines o de llegada a la plataforma y no muestra fechas futuras.
 
 Si dejas abierta la portada o una página del catálogo mientras editas una ficha en otra pestaña, el catálogo se consulta de nuevo al regresar a ella.
 
@@ -56,6 +56,8 @@ Aplica la [migración de géneros sin fichas](supabase/migrations/20261218020000
 
 Si todavía no las aplicaste, ejecuta también la [migración de datos de ficha](supabase/migrations/20261218030000_add_title_metadata.sql) para editar la dirección, el año y la puntuación de Letterboxd, y la [migración de eliminación de fichas](supabase/migrations/20261218040000_allow_admin_title_deletion.sql) para habilitar **Eliminar** solo a las cuentas administradoras.
 
+Aplica la [migración de estrenos en España](supabase/migrations/20261221000000_add_catalog_release_events.sql) para registrar fechas y plataformas en cada ficha. Puedes usar el [CSV inicial de diciembre de 2026](docs/estrenos-espana-diciembre-2026.csv) en Admin → Importar CSV. Si un título ya está en el catálogo, añade su fecha desde el editor de la ficha existente.
+
 ## Cuentas y correo de Supabase Auth
 
 - **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Las cuentas administradoras se autorizan desde Supabase con el permiso `catalog_admin`, como se indica arriba.
@@ -90,6 +92,7 @@ Desde la página de una película o serie, pulsa **Editar ficha** para abrir el 
 
 - **Películas y series** (`/admin`): el listado muestra la portada, el título y el tipo de cada ficha. Busca por título o autoría y combina la búsqueda con el filtro de género. Pulsa **Editar** para abrir una ficha, **Nueva película o serie** para crear otra o **Eliminar** y confirma el título para retirarlo del catálogo.
 - **Datos de la ficha**: el formulario permite indicar la dirección, el año de estreno y la puntuación de Letterboxd (de 0,5 a 5). Marca **Destacar en el carrusel** para incluir la ficha en Inicio y en la página de su tipo. Puedes subir una **Imagen del carrusel** o reutilizar la **Portada vertical** (proporción 2:3). La imagen llena un marco de proporción 19:10; si su formato es distinto, se recortan los bordes. Se admiten PNG, JPG o WebP de hasta 12 MB por imagen. Para el reparto y las plataformas, escribe un nombre por línea; la disponibilidad indicada corresponde a España.
+- **Estrenos en España**: dentro de la ficha, pulsa **Añadir estreno** e indica la fecha y dónde se estrenó. Puedes guardar varias fechas en la misma ficha (por ejemplo, una en **Cines** y otra en **Disney+**). Actualiza las fechas aquí si cambia el calendario; añadir una plataforma en **Dónde verla** no registra una fecha.
 - **Importar CSV** (`/admin/importar`): descarga la plantilla, rellena las fichas y revisa el resultado antes de incorporarlas al catálogo.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
@@ -99,6 +102,7 @@ Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta a
 ### Importar películas y series desde un CSV
 
 1. En **Admin → Importar CSV**, pulsa **Descargar plantilla CSV** y sustituye los dos ejemplos por tus fichas. Conserva los encabezados `titulo`, `tipo`, `genero`, `descripcion` (breve) y `sinopsis`. En `tipo`, escribe `Película` o `Serie`. Las columnas `reparto` y `plataformas` son opcionales; separa cada nombre con `|`.
+   En la columna opcional `estrenos` indica la fecha de llegada en España con `AAAA-MM-DD@Plataforma`. Para guardar varias, sepáralas con `|`: `2026-02-13@Cines|2026-05-08@HBO Max`.
 2. Guarda el archivo en formato CSV UTF-8. Puedes usar comas o punto y coma como separador, con hasta 100 fichas y 1 MB por archivo. Selecciónalo para ver el título, tipo y género de cada ficha, y la línea y motivo de los errores antes de guardar.
 3. Pulsa **Importar fichas válidas**. Las filas con errores se omiten, incluidos los títulos repetidos del mismo tipo. Al terminar, el resumen indica qué fichas se añadieron y cuáles no se pudieron guardar. Puedes corregir el CSV y volver a subirlo: las fichas que ya existen se detectan en la nueva vista previa.
 

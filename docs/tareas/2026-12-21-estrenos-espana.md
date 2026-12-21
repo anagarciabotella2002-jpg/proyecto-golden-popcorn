@@ -1,0 +1,7 @@
+# Estrenos en España — 21 de diciembre de 2026
+
+- `src/pages/News.tsx` muestra los estrenos desde el inicio del mes o del año hasta hoy (hora de España), con filtros por tipo y plataforma. Las fichas sin fecha y los estrenos futuros no aparecen.
+- La migración `supabase/migrations/20261221000000_add_catalog_release_events.sql` añade a cada ficha una lista de fechas y plataformas, reutilizando los permisos del catálogo. `FeaturedTitleForm.tsx` permite editar la lista y `catalogCsv.ts` valida la columna opcional `estrenos` para incorporar fichas nuevas por lotes.
+- [CSV inicial de diciembre](../estrenos-espana-diciembre-2026.csv): *Dune: Parte tres* ([Warner Bros. España](https://www.warnerbros.es/peliculas/dune-parte-tres)), *Vengadores: Doomsday* ([Disney España](https://www.disney.es/peliculas/vengadores-doomsday)), *Caldas: El último barco* y *La constelación del perro* ([calendario de estrenos de Disney+ España, pestaña Diciembre](https://prensa.disney.es/disney-plus/estrenos)). La carga es editorial; se pueden añadir nuevas fichas y fechas desde Admin.
+- Verificado con `npm run build`, Chrome con Supabase simulado (periodos, filtros, edición, borrado de fechas e importación válida e inválida) y PostgreSQL local (migración, fichas anteriores, validación y permisos de lectura y escritura).
+- Migración aplicada al Supabase de producción; se cargaron las cuatro fichas del CSV tras verificar que no existían.

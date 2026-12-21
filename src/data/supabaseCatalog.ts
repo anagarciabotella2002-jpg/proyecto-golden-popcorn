@@ -15,6 +15,7 @@ function toEntry(client: CatalogClient, row: CatalogTitleRow): FeaturedEntry {
     id, title, kind, genre, teaser, synopsis,
     director: row.director,
     releaseYear: row.release_year,
+    releaseEvents: row.release_events,
     letterboxdRating: row.letterboxd_rating,
     featured: row.is_featured,
     castMembers: cast_members,
@@ -66,13 +67,14 @@ export async function downloadCatalogOriginal(client: CatalogClient, path: strin
 }
 
 export async function saveCatalogTitle(client: CatalogClient, entry: FeaturedEntry, isNew: boolean, uploads?: TitleImageUploads) {
-  const { id, title, kind, genre, teaser, synopsis, imageUrl, posterUrl, featured, castMembers, watchPlatforms, director, releaseYear, letterboxdRating } = entry;
+  const { id, title, kind, genre, teaser, synopsis, imageUrl, posterUrl, featured, castMembers, watchPlatforms, director, releaseYear, releaseEvents, letterboxdRating } = entry;
   const backdrop = await uploadImage(client, id, 'backdrop', imageUrl, uploads?.backdrop);
   const poster = await uploadImage(client, id, 'poster', posterUrl, uploads?.poster);
   const fields = {
     title, kind, genre, teaser, synopsis,
     ...(director === undefined ? {} : { director }),
     ...(releaseYear === undefined ? {} : { release_year: releaseYear }),
+    ...(releaseEvents === undefined ? {} : { release_events: releaseEvents }),
     ...(letterboxdRating === undefined ? {} : { letterboxd_rating: letterboxdRating }),
     ...(featured === undefined ? {} : { is_featured: featured }),
     ...(castMembers ? { cast_members: castMembers } : {}),

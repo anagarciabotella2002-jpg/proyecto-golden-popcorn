@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { getFeaturedBackdrop, isTitleFeatured, titleKinds, type FeaturedEntry } from '../../data/featuredTitles';
 import { maxTitleUploadBytes, prepareTitleImage, titleImageTypes, type TitleImageUploads } from '../../data/titleImages';
 import { isDirector, isLetterboxdRating, isReleaseYear, maxDirectorLength } from '../../data/titleMetadata';
+import { maxReleaseVenueLength, maxTitleReleases, parseTitleReleases, releaseVenues, type TitleRelease } from '../../data/titleReleases';
 
 type DownloadOriginal = (path: string) => Promise<Blob>;
 
@@ -12,6 +13,33 @@ type FeaturedTitleFormProps = {
 };
 
 const fieldClass = 'mt-1 block w-full rounded-lg border border-muted/50 bg-canvas px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight';
+const releaseButtonClass = 'min-h-11 rounded-lg border border-highlight/40 px-3 text-sm font-semibold text-highlight hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight disabled:opacity-60';
+
+type ReleaseDraft = TitleRelease & { id: number };
+
+function TitleReleaseFields({ rows, onChange, disabled }: { rows: ReleaseDraft[]; onChange: (rows: ReleaseDraft[]) => void; disabled: boolean }) {
+  const nextId = useRef(rows.length);
+  const venuesId = useId();
+  function update(id: number, field: keyof TitleRelease, value: string) {
+    onChange(rows.map((row) => row.id === id ? { ...row, [field]: value } : row));
+  }
+
+  return (
+    <fieldset disabled={disabled} className="min-w-0 rounded-xl border border-muted/25 px-4 pb-4">
+      <legend className="px-1 text-sm font-semibold">Estrenos en España (opcional)</legend>
+      <p className="mb-3 text-xs text-muted">Indica la fecha de llegada a cines o a cada plataforma. Las fechas futuras no aparecen en Novedades hasta ese día.</p>
+      <datalist id={venuesId}>{releaseVenues.map((venue) => <option key={venue} value={venue} />)}</datalist>
+      {rows.map(({ id, date, venue }, index) => (
+        <div key={id} role="group" aria-label={`Estreno ${index + 1}`} className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+          <label className="min-w-0 text-sm font-semibold">Fecha<input required type="date" value={date} onChange={(event) => update(id, 'date', event.target.value)} className={fieldClass} /></label>
+          <label className="min-w-0 text-sm font-semibold">Cines o plataforma<input required list={venuesId} maxLength={maxReleaseVenueLength} value={venue} onChange={(event) => update(id, 'venue', event.target.value)} className={fieldClass} /></label>
+          <button type="button" className={releaseButtonClass} aria-label={`Quitar estreno ${index + 1}`} onClick={() => onChange(rows.filter((row) => row.id !== id))}>Quitar</button>
+        </div>
+      ))}
+      <button type="button" className={releaseButtonClass} disabled={rows.length >= maxTitleReleases} onClick={() => onChange([...rows, { id: nextId.current++, date: '', venue: '' }])}>Añadir estreno</button>
+    </fieldset>
+  );
+}
 
 function readDetailList(value: string) {
   return [...new Set(value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean))];
@@ -80,6 +108,7 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [removeBackdrop, setRemoveBackdrop] = useState(false);
+  const [releaseRows, setReleaseRows] = useState(() => (entry?.releaseEvents ?? []).map((release, id) => ({ ...release, id })));
   const backdrop = entry && getFeaturedBackdrop(entry);
   const poster = entry?.posterUrl;
 
@@ -126,6 +155,13 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
       setError('Introduce una puntuación de Letterboxd entre 0,5 y 5, con hasta dos decimales.');
       return;
     }
+    let releaseEvents;
+    try {
+      releaseEvents = parseTitleReleases(releaseRows);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Revisa las fechas de estreno.');
+      return;
+    }
     const hasImage = posterFile || poster || backdropFile || (backdrop && !removeBackdrop);
     if (!hasImage && (!entry || featured || backdrop)) {
       setError('Añade una portada vertical o conserva una imagen para el carrusel.');
@@ -156,6 +192,7 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
         // null borra un valor anterior; undefined omite un campo que nunca se ha rellenado.
         director: director || (entry?.director != null ? null : undefined),
         releaseYear: yearInput ? releaseYear : entry?.releaseYear != null ? null : undefined,
+        releaseEvents: releaseEvents.length || entry?.releaseEvents?.length ? releaseEvents : undefined,
         letterboxdRating: ratingInput ? letterboxdRating : entry?.letterboxdRating != null ? null : undefined,
         featured,
         // Distingue borrar una lista existente de dejarla sin rellenar.
@@ -231,6 +268,7 @@ export function FeaturedTitleForm({ entry, onSave, onDownloadOriginal }: Feature
           <span id="admin-platforms-help" className="mt-1 block text-xs font-normal text-muted">Una plataforma por línea. Si solo está de alquiler, indícalo junto al nombre.</span>
         </label>
       </div>
+      <TitleReleaseFields rows={releaseRows} onChange={setReleaseRows} disabled={isSaving} />
       <label className="flex items-start gap-3 rounded-xl border border-highlight/25 bg-highlight/5 px-4 py-3 text-sm">
         <input type="checkbox" name="featured" defaultChecked={entry ? isTitleFeatured(entry) : false} disabled={isSaving} className="mt-1 accent-highlight" />
         <span>

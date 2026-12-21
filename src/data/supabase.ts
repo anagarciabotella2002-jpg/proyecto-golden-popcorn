@@ -6,6 +6,7 @@ type TitleFields = Pick<FeaturedEntry, 'title' | 'kind' | 'genre' | 'teaser' | '
 type TitleMetadataColumns = {
   director?: string | null;
   release_year?: number | null;
+  release_events?: FeaturedEntry['releaseEvents'];
   letterboxd_rating?: number | null;
 };
 

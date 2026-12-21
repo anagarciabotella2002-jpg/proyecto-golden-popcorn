@@ -95,7 +95,7 @@ export function App() {
     <TitleWatchedAction key={`${session.user.id}:${activeTitle.id}`} client={supabase} userId={session.user.id} titleId={activeTitle.id} />
   );
   const catalogPage = isNews ? (
-    <News titles={catalog.isDemo ? [...sampleTitles, ...catalog.titles] : catalog.titles} isDemo={catalog.isDemo} isLoading={catalog.isLoading} error={catalog.error} onRetry={supabase ? catalog.retry : undefined} />
+    <News titles={catalog.titles} isDemo={catalog.isDemo} isLoading={catalog.isLoading} error={catalog.error} onRetry={supabase ? catalog.retry : undefined} />
   ) : catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} favoriteAction={favoriteAction} watchedAction={watchedAction} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
       {categoryTitles.length > 0 ? (

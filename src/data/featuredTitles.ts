@@ -1,5 +1,6 @@
 import arcaneBackdrop from '../assets/titles/arcane.svg';
 import duneBackdrop from '../assets/titles/dune.png';
+import type { TitleRelease } from './titleReleases';
 
 export const titleKinds = ['Película', 'Serie'] as const;
 
@@ -12,6 +13,7 @@ export type CatalogTitle = {
   synopsis: string;
   director?: string | null;
   releaseYear?: number | null;
+  releaseEvents?: TitleRelease[];
   letterboxdRating?: number | null;
   castMembers?: string[];
   watchPlatforms?: string[];
