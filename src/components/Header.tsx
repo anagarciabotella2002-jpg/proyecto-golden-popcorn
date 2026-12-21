@@ -56,7 +56,6 @@ export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSess
                 </li>
               );
             })}
-            <li><span role="link" aria-disabled="true" className="text-muted/75">Novedades</span></li>
             <li>
               <a href={favoritesPath} aria-current={isFavorites ? 'page' : undefined} className={navLinkClass}>Favoritos</a>
             </li>

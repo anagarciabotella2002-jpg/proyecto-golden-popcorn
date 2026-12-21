@@ -6,6 +6,8 @@ Las filas del catálogo se desplazan a mano y no muestran barra: arrastra las ta
 
 Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`) para ver solo ese tipo de contenido. Cada página usa sus propios destacados y resultados de búsqueda. Las fichas aparecen por género; si la ficha tiene un género que aún no tiene fila, esta se crea automáticamente.
 
+Abre **Novedades** (`/novedades`) para ver las fichas **Recién añadidas**, de la más reciente a la más antigua según su fecha de incorporación al catálogo. Puedes filtrar por **Todo**, **Películas** o **Series**, y pulsar una tarjeta para abrir su ficha. Esta página es pública.
+
 Si dejas abierta la portada o una página del catálogo mientras editas una ficha en otra pestaña, el catálogo se consulta de nuevo al regresar a ella.
 
 ## Desarrollo local
@@ -18,6 +20,13 @@ npm run dev
 ```
 
 Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para comprobar los tipos y compilar para producción, o `npm run preview` para previsualizar la compilación.
+
+## Desplegar en Vercel
+
+1. Conecta el repositorio de GitHub al proyecto de Vercel y verifica que la rama de producción sea `main`. El proyecto usa el preset **Vite**, `npm run build` y la carpeta de salida `dist`.
+2. En **Settings → Environment Variables**, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` al entorno **Production**, con los valores del mismo proyecto de Supabase que contiene tu catálogo. Son las dos variables que se usan en `.env.local`; la clave es la **publicable**. Los cambios de estas variables requieren un nuevo despliegue.
+3. En **Deployments**, abre el despliegue de producción con **Visit** y comprueba el catálogo y una ruta directa como `/novedades`. `vercel.json` sirve la aplicación al abrir o recargar esas rutas.
+4. En Supabase, configura la **Site URL** con la dirección pública de Vercel y añade su ruta `/cuenta` a **Redirect URLs** para la confirmación de cuentas y la recuperación de contraseña.
 
 ## Conectar el catálogo a Supabase
 

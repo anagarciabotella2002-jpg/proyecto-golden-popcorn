@@ -7,7 +7,7 @@ import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { Header } from './components/Header';
 import { TitleWatchedAction } from './components/WatchedButton';
 import { getAdminPage, getAdminTitleEditId, getAdminTitleEditPath } from './data/adminPages';
-import { favoritesPath, getCatalogPage, watchedPath } from './data/catalogPages';
+import { favoritesPath, getCatalogPage, newsPath, watchedPath } from './data/catalogPages';
 import { isTitleFeatured } from './data/featuredTitles';
 import { readUserProfile } from './data/profile';
 import { sampleTitles } from './data/sampleTitles';
@@ -21,6 +21,7 @@ import { useProfileAvatar } from './data/useProfileAvatar';
 import { useSession } from './data/useSession';
 import { Admin } from './pages/Admin';
 import { Favorites } from './pages/Favorites';
+import { News } from './pages/News';
 import { TitleDetails } from './pages/TitleDetails';
 import { Watched } from './pages/Watched';
 
@@ -32,6 +33,7 @@ export function App() {
   const adminPage = getAdminPage(pathname);
   const activeCatalogPage = getCatalogPage(pathname);
   const category = activeCatalogPage?.kind ? activeCatalogPage : undefined;
+  const isNews = activeCatalogPage?.path === newsPath;
   const isAccount = /^\/cuenta\/?$/.test(pathname);
   const isFavorites = pathname.replace(/\/$/, '') === favoritesPath;
   const isWatched = pathname.replace(/\/$/, '') === watchedPath;
@@ -41,7 +43,7 @@ export function App() {
   const canAdministerCatalog = isCatalogAdmin(session);
   const isTitlePage = pathname === '/titulo' || pathname.startsWith(titlePathPrefix);
   const catalog = useCatalog(settings.titles, (titles) => updateSettings({ titles }), !adminPage && !isAccount);
-  const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage && !isFavorites && !isWatched;
+  const usesGenres = adminPage ? adminPage.id === 'genres' : !isAccount && !isTitlePage && !isFavorites && !isWatched && !isNews;
   const genres = useGenreSections(settings.genreSections, (genreSections) => updateSettings({ genreSections }), usesGenres);
   const titles = catalog.isDemo ? [...catalog.titles, ...sampleTitles] : catalog.titles;
   const categoryTitles = category ? titles.filter(({ kind }) => kind === category.kind) : titles;
@@ -54,7 +56,7 @@ export function App() {
   const pageTitle = isTitlePage && !catalog.isLoading && !catalog.error
     ? `${activeTitle?.title ?? 'Ficha no encontrada'} | Golden Popcorn`
     : isWatched ? 'Vistos | Golden Popcorn' : isAccount ? 'Mi cuenta | Golden Popcorn' : isFavorites ? 'Favoritos | Golden Popcorn' : adminPage ? `${adminPage.label} · Administración | Golden Popcorn`
-      : category ? `${category.label} | Golden Popcorn` : 'Golden Popcorn';
+      : activeCatalogPage && activeCatalogPage.path !== '/' ? `${activeCatalogPage.label} | Golden Popcorn` : 'Golden Popcorn';
 
   useEffect(() => {
     document.getElementById('site-icon')?.setAttribute('href', settings.icon ?? defaultFavicon);
@@ -92,7 +94,9 @@ export function App() {
   const watchedAction = activeTitle && supabase && !catalog.isDemo && session && (
     <TitleWatchedAction key={`${session.user.id}:${activeTitle.id}`} client={supabase} userId={session.user.id} titleId={activeTitle.id} />
   );
-  const catalogPage = catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} favoriteAction={favoriteAction} watchedAction={watchedAction} /> : (
+  const catalogPage = isNews ? (
+    <News titles={catalog.isDemo ? [...sampleTitles, ...catalog.titles] : catalog.titles} isDemo={catalog.isDemo} isLoading={catalog.isLoading} error={catalog.error} onRetry={supabase ? catalog.retry : undefined} />
+  ) : catalogStatus || (isTitlePage ? <TitleDetails entry={activeTitle} editHref={editHref} favoriteAction={favoriteAction} watchedAction={watchedAction} /> : (
     <main className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-8 lg:px-8">
       {categoryTitles.length > 0 ? (
         <>
