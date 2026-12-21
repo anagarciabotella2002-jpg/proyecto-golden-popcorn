@@ -4,6 +4,7 @@ import { CatalogAdminGate, isCatalogAdmin } from './components/admin/CatalogAdmi
 import { CatalogGallery, GenreGallery } from './components/CatalogGallery';
 import { FavoriteButton } from './components/FavoriteButton';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { TitleWatchedAction } from './components/WatchedButton';
 import { getAdminPage, getAdminTitleEditId, getAdminTitleEditPath } from './data/adminPages';
@@ -109,17 +110,20 @@ export function App() {
   ));
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Header icon={settings.icon} titles={categoryTitles} activeCatalogPage={activeCatalogPage} isDemoCatalog={catalog.isDemo} hasSession={Boolean(session)} profileName={profile.name} avatarUrl={avatarUrl} showAdmin={canAdministerCatalog} isAccount={isAccount} isFavorites={isFavorites} isWatched={isWatched} />
-      {isAccount ? (
-        <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
-          <Account session={session} profile={profile} avatarUrl={avatarUrl} />
-        </Suspense>
-      ) : isFavorites ? <Favorites session={session} catalog={catalog} favorites={favorites} /> : isWatched ? <Watched session={session} catalog={catalog} /> : adminPage ? (
-        <CatalogAdminGate session={session}>
-          {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onRemoveTitle={catalog.remove} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
-        </CatalogAdminGate>
-      ) : catalogPage}
-    </>
+      <div className="grow">
+        {isAccount ? (
+          <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-8"><p role="status" className="text-muted">Cargando mi cuenta…</p></main>}>
+            <Account session={session} profile={profile} avatarUrl={avatarUrl} />
+          </Suspense>
+        ) : isFavorites ? <Favorites session={session} catalog={catalog} favorites={favorites} /> : isWatched ? <Watched session={session} catalog={catalog} /> : adminPage ? (
+          <CatalogAdminGate session={session}>
+            {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onRemoveTitle={catalog.remove} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
+          </CatalogAdminGate>
+        ) : catalogPage}
+      </div>
+      <Footer activeCatalogPage={activeCatalogPage} />
+    </div>
   );
 }

@@ -8,6 +8,8 @@ Desde el encabezado, abre **Películas** (`/peliculas`) o **Series** (`/series`)
 
 Abre **Novedades** (`/novedades`) para ver los estrenos registrados en España, del más reciente al más antiguo. La página muestra **Este mes** por defecto; también puedes elegir **Este año** y filtrar por tipo y plataforma. Usa la fecha de estreno en cines o de llegada a la plataforma y no muestra fechas futuras.
 
+En el pie de página también encontrarás enlaces a Inicio, Películas, Series y Novedades.
+
 Si dejas abierta la portada o una página del catálogo mientras editas una ficha en otra pestaña, el catálogo se consulta de nuevo al regresar a ella.
 
 ## Desarrollo local
