@@ -6,15 +6,17 @@ const pageSize = 25;
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 const buttonClass = 'min-h-11 rounded-lg border border-highlight/50 px-3 text-sm font-bold text-highlight hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50';
 
+type UserAction = 'promote' | 'remove';
+
 export function AdminUsers({ className }: { className: string }) {
   const [rows, setRows] = useState<AdminUserRow[]>([]);
   const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [removeError, setRemoveError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
-  const [removingId, setRemovingId] = useState<string>();
+  const [pendingAction, setPendingAction] = useState<{ userId: string; action: UserAction }>();
 
   useEffect(() => {
     const client = supabase;
@@ -50,31 +52,50 @@ export function AdminUsers({ className }: { className: string }) {
     setAttempt((value) => value + 1);
   }
 
-  async function removeUser(user: AdminUserRow) {
-    if (!supabase || user.is_admin || removingId || loading) return;
+  async function manageUser(user: AdminUserRow, action: UserAction) {
+    if (!supabase || user.is_admin || pendingAction || loading) return;
     const label = user.email || user.profile_name || 'esta cuenta';
-    if (!window.confirm(`¿Eliminar la cuenta «${label}» y sus datos de perfil, favoritos y vistos? Esta acción no se puede deshacer.`)) return;
+    const confirmation = action === 'promote'
+      ? `¿Hacer administradora a la cuenta «${label}»? Podrá gestionar el catálogo y las cuentas, incluido conceder permisos de administración.`
+      : `¿Eliminar la cuenta «${label}» y sus datos de perfil, favoritos y vistos? Esta acción no se puede deshacer.`;
+    if (!window.confirm(confirmation)) return;
 
-    setRemovingId(user.user_id);
+    setPendingAction({ userId: user.user_id, action });
     setNotice('');
-    setRemoveError('');
+    setActionError('');
     try {
-      const { data, error } = await supabase.functions.invoke<{ deleted: boolean }>('delete-account', { body: { userId: user.user_id } });
-      if (error) throw error;
-      if (!data?.deleted) throw new Error();
-      setNotice(`Se eliminó la cuenta «${label}».`);
+      if (action === 'promote') {
+        const { error } = await supabase.rpc('grant_catalog_admin', { p_user_id: user.user_id });
+        if (error?.code === '22023') {
+          setActionError('La cuenta debe estar activa y haber confirmado su correo para recibir permisos de administración.');
+          return;
+        }
+        if (error?.code === '42501') {
+          setActionError('Tu sesión no tiene permiso para conceder permisos de administración.');
+          return;
+        }
+        if (error) throw error;
+        setNotice(`Se concedió el acceso de administración a «${label}». Si tiene una sesión abierta, puede volver a iniciarla para ver el acceso a Admin.`);
+      } else {
+        const { data, error } = await supabase.functions.invoke<{ deleted: boolean }>('delete-account', { body: { userId: user.user_id } });
+        if (error) throw error;
+        if (!data?.deleted) throw new Error();
+        setNotice(`Se eliminó la cuenta «${label}».`);
+      }
       loadPage();
     } catch (reason) {
       const status = reason instanceof FunctionsHttpError ? reason.context.status : undefined;
-      setRemoveError(status === 401 || status === 403
-        ? 'Tu sesión no tiene permiso para eliminar esta cuenta o la cuenta está protegida.'
-        : 'No se pudo eliminar la cuenta. Actualiza el listado e inténtalo de nuevo.');
+      setActionError(action === 'promote'
+        ? 'No se pudo conceder el permiso. Actualiza el listado e inténtalo de nuevo.'
+        : status === 401 || status === 403
+          ? 'Tu sesión no tiene permiso para eliminar esta cuenta o la cuenta está protegida.'
+          : 'No se pudo eliminar la cuenta. Actualiza el listado e inténtalo de nuevo.');
     } finally {
-      setRemovingId(undefined);
+      setPendingAction(undefined);
     }
   }
 
-  const busy = loading || Boolean(removingId);
+  const busy = loading || Boolean(pendingAction);
 
   return (
     <section aria-labelledby="admin-users" className={className}>
@@ -87,7 +108,7 @@ export function AdminUsers({ className }: { className: string }) {
       </div>
 
       {notice && <p role="status" className="mt-4 text-sm text-highlight">{notice}</p>}
-      {removeError && <p role="alert" className="mt-4 text-sm text-highlight">{removeError}</p>}
+      {actionError && <p role="alert" className="mt-4 text-sm text-highlight">{actionError}</p>}
       {!supabase ? <p className="mt-4 text-sm text-muted">El registro de usuarios requiere Supabase.</p> : loading ? (
         <p role="status" className="mt-4 text-sm text-muted">Cargando usuarios…</p>
       ) : loadError ? <p role="alert" className="mt-4 text-sm text-highlight">{loadError}</p>
@@ -115,10 +136,16 @@ export function AdminUsers({ className }: { className: string }) {
                         ? <time dateTime={user.last_access_at}>{dateFormat.format(new Date(user.last_access_at))}</time>
                         : <span className="text-muted">Sin acceso registrado</span>}</td>
                       <td className="p-3">{user.is_admin ? <span className="text-muted">Administración</span> : (
-                        <button type="button" className={buttonClass} disabled={busy} onClick={() => void removeUser(user)}
-                          aria-label={`Eliminar cuenta de ${user.email || user.profile_name || user.user_id}`}>
-                          {removingId === user.user_id ? 'Eliminando…' : 'Eliminar'}
-                        </button>
+                        <div className="flex min-w-36 flex-wrap gap-2">
+                          <button type="button" className={buttonClass} disabled={busy} onClick={() => void manageUser(user, 'promote')}
+                            aria-label={`Hacer administrador a ${user.email || user.profile_name || user.user_id}`}>
+                            {pendingAction?.userId === user.user_id && pendingAction.action === 'promote' ? 'Concediendo…' : 'Hacer administrador'}
+                          </button>
+                          <button type="button" className={buttonClass} disabled={busy} onClick={() => void manageUser(user, 'remove')}
+                            aria-label={`Eliminar cuenta de ${user.email || user.profile_name || user.user_id}`}>
+                            {pendingAction?.userId === user.user_id && pendingAction.action === 'remove' ? 'Eliminando…' : 'Eliminar'}
+                          </button>
+                        </div>
                       )}</td>
                     </tr>
                   ))}

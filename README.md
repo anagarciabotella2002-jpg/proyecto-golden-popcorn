@@ -34,7 +34,7 @@ Abre la dirección que indique Vite en la terminal. Ejecuta `npm run build` para
 
 1. Crea un proyecto en Supabase. Abre **SQL Editor** y ejecuta una sola vez el contenido de la [migración del catálogo](supabase/migrations/20261216000000_create_catalog.sql). Crea la tabla de fichas, el almacenamiento de imágenes y sus permisos.
 2. Copia `.env.example` a `.env.local`. Rellena `VITE_SUPABASE_URL` con la URL del proyecto y `VITE_SUPABASE_PUBLISHABLE_KEY` con su clave publicable (`sb_publishable_…`), disponibles en **Connect** o en los ajustes de claves del proyecto. Reinicia `npm run dev`. Para desplegar, configura esas mismas variables antes de compilar. Usa HTTPS para el sitio publicado.
-3. En **Authentication → Users**, crea tu cuenta con correo y contraseña. Copia el ID de la cuenta y, desde **SQL Editor**, concédele acceso sustituyendo `UUID_DE_TU_USUARIO` por ese ID:
+3. Para configurar la primera cuenta administradora, créala con correo y contraseña en **Authentication → Users**. Copia el ID de la cuenta y, desde **SQL Editor**, concédele acceso sustituyendo `UUID_DE_TU_USUARIO` por ese ID:
 
    ```sql
    update auth.users
@@ -62,7 +62,7 @@ Aplica la [migración de estrenos en España](supabase/migrations/20261221000000
 
 ## Cuentas y correo de Supabase Auth
 
-- **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Las cuentas administradoras se autorizan desde Supabase con el permiso `catalog_admin`, como se indica arriba.
+- **Inicio de sesión y registro:** abre `/cuenta`. El registro es para cuentas normales y se confirma con un enlace por correo. Después de configurar la primera cuenta administradora, podrás conceder el rol desde **Admin → Usuarios**.
 - **Cambio de contraseña:** se hace desde **Mi cuenta** con la contraseña actual. Si la olvidaste, selecciona **¿Olvidaste tu contraseña?**, introduce el código que recibas y elige una nueva.
 - **Tu perfil:** en **Mi cuenta** puedes editar tu nombre visible, escribir una biografía opcional y elegir, cambiar o quitar tu foto. Selecciona un JPG, PNG o WebP de hasta 5 MB, revisa la vista previa y pulsa **Guardar perfil**. Pulsa tu avatar en el encabezado para volver a tu cuenta.
 
@@ -109,6 +109,10 @@ Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta a
 3. Publica el frontend y abre **Admin → Usuarios**. Para comprobar la eliminación, usa una cuenta de prueba: entra con ella, comprueba que figura con su último acceso y elimínala desde una cuenta administradora.
 
 El registro conserva solo la última fecha por cuenta. Se actualiza al abrir la web o regresar a la pestaña con sesión iniciada, como máximo una vez por minuto. No registra visitas anónimas, direcciones IP ni páginas consultadas.
+
+### Añadir una cuenta administradora
+
+Aplica la [migración para asignar el rol de administrador](supabase/migrations/20261222010000_allow_admin_promotion.sql) en **SQL Editor**. En **Admin → Usuarios**, busca en el listado una cuenta activa que haya confirmado su correo, pulsa **Hacer administrador** y confirma. El permiso permite gestionar el catálogo y las cuentas, incluido conceder el mismo rol a otras personas. Si la persona ya tenía una sesión abierta, puede cerrarla y volver a entrar para ver el menú **Admin**.
 
 ### Importar películas y series desde un CSV
 

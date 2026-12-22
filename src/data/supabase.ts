@@ -111,6 +111,10 @@ type Database = {
         Args: { page_offset: number; page_size: number };
         Returns: AdminUserRow[];
       };
+      grant_catalog_admin: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
     };
   };
 };
