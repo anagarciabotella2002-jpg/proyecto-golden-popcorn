@@ -21,7 +21,7 @@ type HeaderProps = {
 };
 
 export function Header({ icon, titles, activeCatalogPage, isDemoCatalog, hasSession, profileName, avatarUrl, showAdmin, isAccount, isFavorites, isWatched }: HeaderProps) {
-  const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()}` : undefined;
+  const searchLabel = activeCatalogPage?.kind ? `Buscar ${activeCatalogPage.label.toLowerCase()} por título o reparto` : undefined;
 
   return (
     <header className="border-y border-muted/15 bg-surface">

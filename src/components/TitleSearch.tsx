@@ -3,7 +3,7 @@ import type { CatalogTitle } from '../data/featuredTitles';
 import { normalizeTitle } from '../data/normalizeTitle';
 import { getTitlePath } from '../data/titlePaths';
 
-export function TitleSearch({ titles, isDemo, label = 'Buscar películas y series' }: { titles: CatalogTitle[]; isDemo: boolean; label?: string }) {
+export function TitleSearch({ titles, isDemo, label = 'Buscar películas y series por título o reparto' }: { titles: CatalogTitle[]; isDemo: boolean; label?: string }) {
   const searchId = useId();
   const resultsId = `${searchId}-results`;
   const searchInput = useRef<HTMLInputElement>(null);
@@ -13,9 +13,13 @@ export function TitleSearch({ titles, isDemo, label = 'Buscar películas y serie
   const normalizedQuery = normalizeTitle(query);
   const showResults = isOpen && normalizedQuery.length > 0;
   const results = (showResults ? titles : [])
-    .filter(({ title }) => normalizeTitle(title).includes(normalizedQuery))
-    .filter(({ title, kind }, index, matches) => !isDemo || matches.findIndex((entry) => (
-      normalizeTitle(entry.title) === normalizeTitle(title) && entry.kind === kind
+    .flatMap((entry) => {
+      const titleKey = normalizeTitle(entry.title);
+      const matchingActors = entry.castMembers?.filter((name) => normalizeTitle(name).includes(normalizedQuery)) ?? [];
+      return titleKey.includes(normalizedQuery) || matchingActors.length > 0 ? [{ entry, titleKey, matchingActors }] : [];
+    })
+    .filter(({ entry: { kind }, titleKey }, index, matches) => !isDemo || matches.findIndex((match) => (
+      match.titleKey === titleKey && match.entry.kind === kind
     )) === index);
 
   const resultMessage = results.length === 0
@@ -58,7 +62,7 @@ export function TitleSearch({ titles, isDemo, label = 'Buscar películas y serie
         ref={searchInput}
         type="search"
         autoComplete="off"
-        placeholder={label}
+        placeholder="Título o actor"
         aria-controls={resultsId}
         className="h-11 w-full rounded-lg border border-muted/55 bg-canvas pr-3 pl-10 text-base text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight sm:text-sm"
         value={query}
@@ -79,7 +83,7 @@ export function TitleSearch({ titles, isDemo, label = 'Buscar películas y serie
         <p className="text-xs font-semibold tracking-wider text-highlight uppercase">{isDemo ? 'Catálogo de ejemplo' : 'Catálogo'}</p>
         {results.length > 0 ? (
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">
-            {results.map(({ id, title, kind }) => (
+            {results.map(({ entry: { id, title, kind }, matchingActors }) => (
               <li key={id}>
                 <a
                   href={getTitlePath(id)}
@@ -91,6 +95,7 @@ export function TitleSearch({ titles, isDemo, label = 'Buscar películas y serie
                 >
                   <span className="block font-semibold">{title}</span>
                   <span className="block text-xs text-muted">{kind}</span>
+                  {matchingActors.length > 0 && <span className="block text-xs text-muted">Reparto: {matchingActors.join(', ')}</span>}
                 </a>
               </li>
             ))}
