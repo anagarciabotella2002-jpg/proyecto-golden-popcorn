@@ -15,6 +15,7 @@ import { sampleTitles } from './data/sampleTitles';
 import { loadSiteSettings, saveSiteSettings, siteSettingsKey, type SiteSettings } from './data/siteSettings';
 import { supabase } from './data/supabase';
 import { getTitleId, titlePathPrefix } from './data/titlePaths';
+import { useAccountAccessLog } from './data/useAccountAccessLog';
 import { useCatalog } from './data/useCatalog';
 import { useFavorites } from './data/useFavorites';
 import { useGenreSections } from './data/useGenreSections';
@@ -39,6 +40,7 @@ export function App() {
   const isFavorites = pathname.replace(/\/$/, '') === favoritesPath;
   const isWatched = pathname.replace(/\/$/, '') === watchedPath;
   const session = useSession();
+  useAccountAccessLog(session?.user.id);
   const profile = readUserProfile(session?.user);
   const avatarUrl = useProfileAvatar(profile.avatarPath);
   const canAdministerCatalog = isCatalogAdmin(session);
@@ -119,7 +121,7 @@ export function App() {
           </Suspense>
         ) : isFavorites ? <Favorites session={session} catalog={catalog} favorites={favorites} /> : isWatched ? <Watched session={session} catalog={catalog} /> : adminPage ? (
           <CatalogAdminGate session={session}>
-            {catalogStatus || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onRemoveTitle={catalog.remove} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
+            {(adminPage.id !== 'users' && catalogStatus) || <Admin page={adminPage} editTitleId={getAdminTitleEditId(search)} settings={settings} titles={catalog.titles} genreTitles={titles} genres={genres} isDemo={catalog.isDemo} onSave={updateSettings} onSaveTitle={catalog.save} onRemoveTitle={catalog.remove} onImportTitles={catalog.importTitles} onDownloadOriginal={catalog.downloadOriginal} />}
           </CatalogAdminGate>
         ) : catalogPage}
       </div>

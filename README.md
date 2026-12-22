@@ -97,9 +97,18 @@ Desde la página de una película o serie, pulsa **Editar ficha** para abrir el 
 - **Estrenos en España**: dentro de la ficha, pulsa **Añadir estreno** e indica la fecha y dónde se estrenó. Puedes guardar varias fechas en la misma ficha (por ejemplo, una en **Cines** y otra en **Disney+**). Actualiza las fechas aquí si cambia el calendario; añadir una plataforma en **Dónde verla** no registra una fecha.
 - **Importar CSV** (`/admin/importar`): descarga la plantilla, rellena las fichas y revisa el resultado antes de incorporarlas al catálogo.
 - **Géneros** (`/admin/generos`): selecciona **Nuevo género** y pulsa **Añadir género** tras completar el formulario. Puedes guardar géneros vacíos, activar la inclusión automática o seleccionar títulos a mano. En Inicio solo se muestran los géneros con fichas. En este mismo apartado, **Secciones personalizadas** permite crear otros bloques para Inicio, como «Estrenos recientes».
+- **Usuarios** (`/admin/usuarios`): consulta el nombre, el correo, la fecha de alta y el último acceso con sesión iniciada, con los más recientes primero. Las cuentas que todavía no hayan entrado desde que se habilitó el registro aparecen como **Sin acceso registrado**. Pulsa **Eliminar** y confirma para borrar una cuenta normal junto con sus fotos de perfil, favoritos, vistos y valoraciones. Las cuentas administradoras están protegidas.
 - **Ajustes** (`/admin/ajustes`): cambia el icono de la web (hasta 512 KB).
 
 Con Supabase, el catálogo se puede consultar sin cuenta, pero solo una cuenta autorizada puede editar las secciones por género, gestionar las fichas y subir imágenes. Las fichas y las secciones por género se guardan en PostgreSQL; las portadas y fondos, en Supabase Storage. Las secciones generales y el icono se siguen guardando en el navegador. Si sustituyes una imagen o eliminas una ficha, sus archivos de imagen no se borran automáticamente del almacenamiento.
+
+### Habilitar el registro de usuarios
+
+1. En el proyecto de Supabase que usa Vercel, aplica primero las migraciones de fotos de perfil, Favoritos y Vistos si no están instaladas. Aplica la [migración del registro de accesos](supabase/migrations/20261222000000_create_account_access_log.sql) en **SQL Editor**.
+2. Despliega la función de Supabase desde la raíz del repositorio con `supabase functions deploy delete-account --use-api --no-verify-jwt`, tras enlazar la CLI al mismo proyecto. La función verifica el token y el permiso vigente del usuario directamente en Supabase Auth. La clave de servicio la proporciona Supabase en la función; no la añadas a Vercel ni a las variables `VITE_`.
+3. Publica el frontend y abre **Admin → Usuarios**. Para comprobar la eliminación, usa una cuenta de prueba: entra con ella, comprueba que figura con su último acceso y elimínala desde una cuenta administradora.
+
+El registro conserva solo la última fecha por cuenta. Se actualiza al abrir la web o regresar a la pestaña con sesión iniciada, como máximo una vez por minuto. No registra visitas anónimas, direcciones IP ni páginas consultadas.
 
 ### Importar películas y series desde un CSV
 

@@ -2,6 +2,7 @@ export const adminPages = [
   { id: 'titles', path: '/admin', label: 'Películas y series' },
   { id: 'import', path: '/admin/importar', label: 'Importar CSV' },
   { id: 'genres', path: '/admin/generos', label: 'Géneros' },
+  { id: 'users', path: '/admin/usuarios', label: 'Usuarios' },
   { id: 'settings', path: '/admin/ajustes', label: 'Ajustes' },
 ] as const;
 

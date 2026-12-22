@@ -44,6 +44,15 @@ export type GenreSectionRow = GenreSectionFields & { id: string; created_at: str
 
 export type CatalogRatingSummary = { average_score: number | null; vote_count: number; user_score: number | null };
 
+export type AdminUserRow = {
+  user_id: string;
+  email: string | null;
+  profile_name: string | null;
+  registered_at: string;
+  last_access_at: string | null;
+  is_admin: boolean;
+};
+
 type Database = {
   public: {
     Tables: {
@@ -93,6 +102,14 @@ type Database = {
       set_catalog_rating: {
         Args: { p_title_id: string; p_score: number | null };
         Returns: CatalogRatingSummary[];
+      };
+      record_account_access: {
+        Args: never;
+        Returns: undefined;
+      };
+      list_admin_users: {
+        Args: { page_offset: number; page_size: number };
+        Returns: AdminUserRow[];
       };
     };
   };

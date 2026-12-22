@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AdminTitleList } from '../components/admin/AdminTitleList';
+import { AdminUsers } from '../components/admin/AdminUsers';
 import { CatalogCsvImport } from '../components/admin/CatalogCsvImport';
 import { CatalogSectionsForm } from '../components/admin/CatalogSectionsForm';
 import { FeaturedTitleForm } from '../components/admin/FeaturedTitleForm';
@@ -154,7 +155,7 @@ export function Admin({ page, editTitleId, settings, titles, genreTitles, genres
             <GenreEditor genres={genres} genreTitles={genreTitles} />
             <CatalogSectionsForm sections={settings.catalogSections} titles={titles} onSave={(catalogSections) => onSave({ catalogSections })} />
           </div>
-        ) : (
+        ) : page.id === 'users' ? <AdminUsers className={panelClass} /> : (
           <SiteIconForm icon={settings.icon} onSave={(icon) => onSave({ icon })} />
         )}
       </div>
